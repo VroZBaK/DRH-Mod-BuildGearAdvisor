@@ -14,6 +14,7 @@ import mods.api.Context;
 import mods.api.Dictionaries;
 import mods.api.MenuButton;
 import mods.api.Mod;
+import mods.api.dungeon.Hero;
 import mods.api.settings.Choice;
 import mods.api.settings.Flag;
 import mods.api.settings.KeyAction;
@@ -25,6 +26,7 @@ import mods.weapon_evaluator.ui.CalendarWindow;
 import mods.weapon_evaluator.ui.EvalPanel;
 import mods.weapon_evaluator.ui.IconLoader;
 import mods.weapon_evaluator.ui.PlannerWindow;
+import mods.weapon_evaluator.ui.TrainingWindow;
 import openfl.Vector;
 import openfl.display.DisplayObject;
 import openfl.display.DisplayObjectContainer;
@@ -38,6 +40,8 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 import town.InventoryTownSubState;
 import town.ShopTownSubState;
+import town.SkillsTownSubState;
+import town.TrainTownSubState;
 import uI.inventory.UIInventoryItem;
 import uI.inventory.UIWeaponTooltip;
 import uI.modifiers.UIModifier;
@@ -86,8 +90,11 @@ class Main extends Mod {
 	var calendarWin:CalendarWindow;
 	var buildsWin:BuildsWindow;
 	var plannerWin:PlannerWindow;
+	var trainingWin:TrainingWindow;
 	var invBuildsBtn:Sprite;
 	var invBuildsLabel:TextField;
+	var trainStatsBtn:Sprite;
+	var trainStatsLabel:TextField;
 	var menuBtn:MenuButton;
 
 	var marksLayer:Sprite;
@@ -97,6 +104,36 @@ class Main extends Mod {
 
 	var shopState:State = null;
 	var inventoryState:State = null;
+	var trainingState:State = null;
+
+	// Pending one-click stat build application (free spend or 20-Gem Retrain -> auto-apply)
+	var pendingStatApply:{
+		avatarId:Int,
+		heroName:String,
+		profileLabel:String,
+		target:Array<Int>,
+		phase:String, // "buying_retrain" | "zeroing" | "applying"
+		zeroFallbackTried:Bool,
+		startedAt:Float
+	} = null;
+	var trainToast:Sprite = null;
+	var trainToastUntil:Float = 0.0;
+
+	// Persistent per-hero Auto-Train on level up (works in dungeons & town)
+	var autoTrainByHero:Map<String, String> = new Map();
+	var autoTrainCount:Int = 0;
+	var liveDungeonHero:Hero = null;
+	var autoTickAt:Float = 0.0;
+	var autoWaitUntil:Float = 0.0;
+	var autoLastKey:String = "";
+	var autoRetryAt:Float = 0.0;
+	var autoLastHeroId:Int = 0;
+	var autoLastLevel:Int = -1;
+	var autoRefreshAt:Float = 0.0;
+	var autoPendingHeroId:Int = 0;
+	var autoPendingWanted:String = "";
+	var autoPendingMsg:String = "";
+	var autoPendingSince:Float = 0.0;
 
 	// Settings
 	var profileChoice:Choice;
@@ -142,46 +179,72 @@ class Main extends Mod {
 		shopCalendar = new ShopCalendar();
 
 		setupSettings();
+		loadAutoTrainPrefs();
 
 		marksLayer = new Sprite();
 		marksLayer.mouseEnabled = false;
 		marksLayer.mouseChildren = false;
 		ctx.overlay.addChild(marksLayer);
 
-		calendarWin = new CalendarWindow(function() updateInvBuildsButton(), function() refreshCalendarWindow(), function() cycleActiveProfile(),
+		calendarWin = new CalendarWindow(function() updateFloatingButtons(), function() refreshCalendarWindow(), function() cycleActiveProfile(),
 			function() cycleCalendarWeapon(), function() openBuildsWindow());
 		ctx.overlay.addChild(calendarWin);
 
-		buildsWin = new BuildsWindow(function() updateInvBuildsButton(), function() cycleBuildsHero(), function() cycleActiveProfile(),
+		buildsWin = new BuildsWindow(function() updateFloatingButtons(), function() cycleBuildsHero(), function() cycleActiveProfile(),
 			function() openPlannerWindow(buildsWin.selectedHero));
 		ctx.overlay.addChild(buildsWin);
 
-		plannerWin = new PlannerWindow(function() updateInvBuildsButton(), function() openBuildsWindow(plannerWin.selectedHero),
+		plannerWin = new PlannerWindow(function() updateFloatingButtons(), function() openBuildsWindow(plannerWin.selectedHero),
 			function() cyclePlannerHero(), function() cycleActiveProfile(), function() refreshPlannerWindow());
 		ctx.overlay.addChild(plannerWin);
+
+		trainingWin = new TrainingWindow(function() updateFloatingButtons(), function() cycleTrainingHero(), function() cycleActiveProfile(),
+			function() refreshTrainingWindow(), function(hero:String, prof:String, target:Array<Int>, needsRetrain:Bool) {
+				startApplyStatBuild(hero, prof, target, needsRetrain);
+			}, function(hero:String, prof:String) {
+				setAutoTrainProfile(hero, prof);
+			});
+		ctx.overlay.addChild(trainingWin);
+
+		trainToast = new Sprite();
+		trainToast.visible = false;
+		ctx.overlay.addChild(trainToast);
 
 		invBuildsBtn = createInvBuildsButton();
 		invBuildsBtn.visible = false;
 		ctx.overlay.addChild(invBuildsBtn);
+
+		trainStatsBtn = createTrainStatsButton();
+		trainStatsBtn.visible = false;
+		ctx.overlay.addChild(trainStatsBtn);
 
 		menuBtn = ctx.menuButton(function(s:Sprite) drawCalendarButtonIcon(s, notableTodayCount > 0), [MenuButton.TOWN]);
 		menuBtn.onPress(function() toggleCalendarWindow());
 
 		ctx.onKeyDown(function(code:UInt):Bool {
 			if (code == 27) {
+				if (trainingWin != null && trainingWin.visible) {
+					if (trainingWin.confirmOpen) {
+						trainingWin.closeConfirm();
+						return true;
+					}
+					trainingWin.visible = false;
+					updateFloatingButtons();
+					return true;
+				}
 				if (plannerWin != null && plannerWin.visible) {
 					plannerWin.visible = false;
-					updateInvBuildsButton();
+					updateFloatingButtons();
 					return true;
 				}
 				if (buildsWin != null && buildsWin.visible) {
 					buildsWin.visible = false;
-					updateInvBuildsButton();
+					updateFloatingButtons();
 					return true;
 				}
 				if (calendarWin != null && calendarWin.visible) {
 					calendarWin.visible = false;
-					updateInvBuildsButton();
+					updateFloatingButtons();
 					return true;
 				}
 			}
@@ -189,9 +252,15 @@ class Main extends Mod {
 		});
 
 		ctx.onTownEnter(function() {
+			liveDungeonHero = null;
 			refreshTodayAlert();
 		});
 		ctx.onTownExit(function() {
+			if (pendingStatApply != null && pendingStatApply.phase == "buying_retrain")
+				pendingStatApply = null;
+			hideTrainToast();
+			if (trainingWin != null)
+				trainingWin.visible = false;
 			if (plannerWin != null)
 				plannerWin.visible = false;
 			if (buildsWin != null)
@@ -200,6 +269,19 @@ class Main extends Mod {
 				calendarWin.visible = false;
 			if (invBuildsBtn != null)
 				invBuildsBtn.visible = false;
+			if (trainStatsBtn != null)
+				trainStatsBtn.visible = false;
+		});
+		ctx.onHeroSpawned(function(h:Hero) {
+			if (h != null && h.local)
+				liveDungeonHero = h;
+		});
+		ctx.onHeroDespawned(function(h:Hero) {
+			if (h == liveDungeonHero)
+				liveDungeonHero = null;
+		});
+		ctx.onFloorExit(function(_) {
+			liveDungeonHero = null;
 		});
 
 		ctx.core.onStateEnter(function(_:StateMachine, state:State) {
@@ -207,7 +289,11 @@ class Main extends Mod {
 				shopState = state;
 			if (Std.isOfType(state, InventoryTownSubState)) {
 				inventoryState = state;
-				updateInvBuildsButton();
+				updateFloatingButtons();
+			}
+			if (Std.isOfType(state, SkillsTownSubState) || Std.isOfType(state, TrainTownSubState)) {
+				trainingState = state;
+				updateFloatingButtons();
 			}
 		});
 		ctx.core.onStateExit(function(_:StateMachine, state:State) {
@@ -224,6 +310,17 @@ class Main extends Mod {
 				if (invBuildsBtn != null)
 					invBuildsBtn.visible = false;
 				clearMarksIfNeeded();
+			}
+			if (state == trainingState) {
+				trainingState = null;
+				if (pendingStatApply != null && pendingStatApply.phase == "buying_retrain") {
+					pendingStatApply = null;
+					hideTrainToast();
+				}
+				if (trainingWin != null)
+					trainingWin.visible = false;
+				if (trainStatsBtn != null)
+					trainStatsBtn.visible = false;
 			}
 		});
 
@@ -253,7 +350,7 @@ class Main extends Mod {
 		marksFlag = ctx.settings.flag("marks", "Show slot marks", "Draw upgrade arrows, best-in-line crowns, and sell coins.", true);
 		bisFlag = ctx.settings.flag("show_bis", "Show BiS target", "Show the #1 recommended combo to look for when off-BiS.", true);
 		breakdownFlag = ctx.settings.flag("breakdown", "Show score breakdown", "Show Roll / Base / Legendary point breakdown.", true);
-		langChoice = ctx.settings.choice("language", "Panel language", "Language of the Weapon Evaluator panel.",
+		langChoice = ctx.settings.choice("language", "Panel language", "Language of the Build & Gear Advisor panels.",
 			[{value: "es", label: "Espa\u00f1ol"}, {value: "en", label: "English"}], "es");
 		debugFlag = ctx.settings.flag("debug_ids", "Debug IDs in log",
 			"Log weapon IDs and legendary constants to console when hovering items.", false);
@@ -281,6 +378,8 @@ class Main extends Mod {
 				refreshBuildsWindow();
 			if (plannerWin != null && plannerWin.visible)
 				refreshPlannerWindow();
+			if (trainingWin != null && trainingWin.visible)
+				refreshTrainingWindow();
 		});
 		compareFlag.onChange(function(v:Bool) showCompare = v);
 		marksFlag.onChange(function(v:Bool) {
@@ -293,13 +392,15 @@ class Main extends Mod {
 		debugFlag.onChange(function(v:Bool) debugIds = v);
 		langChoice.onChange(function(v:String) {
 			LocaleText.spanish = v == "es";
-			updateInvBuildsButton();
+			updateFloatingButtons();
 			if (calendarWin != null && calendarWin.visible)
 				refreshCalendarWindow();
 			if (buildsWin != null && buildsWin.visible)
 				refreshBuildsWindow();
 			if (plannerWin != null && plannerWin.visible)
 				refreshPlannerWindow();
+			if (trainingWin != null && trainingWin.visible)
+				refreshTrainingWindow();
 		});
 
 		toggleKey.onPress(function() {
@@ -343,12 +444,14 @@ class Main extends Mod {
 			buildsWin.visible = false;
 		if (plannerWin != null)
 			plannerWin.visible = false;
+		if (trainingWin != null)
+			trainingWin.visible = false;
 		calendarWin.visible = !calendarWin.visible;
 		if (calendarWin.visible) {
 			refreshTodayAlert();
 			refreshCalendarWindow();
 		}
-		updateInvBuildsButton();
+		updateFloatingButtons();
 	}
 
 	function createInvBuildsButton():Sprite {
@@ -376,24 +479,701 @@ class Main extends Mod {
 		return btn;
 	}
 
-	function updateInvBuildsButton():Void {
-		if (invBuildsBtn == null)
-			return;
-		var show = inventoryState != null && !isPopupOpen() && (buildsWin == null || !buildsWin.visible)
-			&& (calendarWin == null || !calendarWin.visible) && (plannerWin == null || !plannerWin.visible);
-		invBuildsBtn.visible = show;
-		if (!show)
-			return;
-		var heroInfo = activeHeroAllowedWeapons();
-		var lbl = "Builds: " + (heroInfo.name != "All" ? heroInfo.name : "Meta");
-		if (invBuildsLabel != null && invBuildsLabel.text != lbl) {
-			invBuildsLabel.text = lbl;
-			invBuildsLabel.x = Math.round((180 - invBuildsLabel.width) / 2);
-		}
+	function createTrainStatsButton():Sprite {
+		var btn = new Sprite();
+		btn.buttonMode = true;
+		btn.mouseChildren = false;
+		btn.graphics.lineStyle(1.5, 0xFFB74D, 0.92);
+		btn.graphics.beginFill(0x1E1A12, 0.95);
+		btn.graphics.drawRoundRect(0, 0, 210, 28, 6, 6);
+		btn.graphics.endFill();
+
+		trainStatsLabel = new TextField();
+		trainStatsLabel.selectable = false;
+		trainStatsLabel.mouseEnabled = false;
+		trainStatsLabel.autoSize = TextFieldAutoSize.LEFT;
+		trainStatsLabel.defaultTextFormat = new TextFormat("_sans", 12, 0xFFB74D, true);
+		trainStatsLabel.text = LocaleText.t("Stats Guide", "Guia de Stats");
+		trainStatsLabel.x = Math.round((210 - trainStatsLabel.width) / 2);
+		trainStatsLabel.y = Math.round((28 - trainStatsLabel.height) / 2);
+		btn.addChild(trainStatsLabel);
+
+		btn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) {
+			openTrainingWindow();
+		});
+		return btn;
+	}
+
+	function updateFloatingButtons():Void {
+		var anyModal = (buildsWin != null && buildsWin.visible) || (calendarWin != null && calendarWin.visible)
+			|| (plannerWin != null && plannerWin.visible) || (trainingWin != null && trainingWin.visible);
+		var blocked = anyModal || isPopupOpen();
 		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
 		var vh = ctx.viewHeight > 0 ? ctx.viewHeight : 1080.0;
-		invBuildsBtn.x = Math.round((vw - 180) / 2);
-		invBuildsBtn.y = Math.round(vh - 36);
+
+		if (invBuildsBtn != null) {
+			var showInv = inventoryState != null && !blocked;
+			invBuildsBtn.visible = showInv;
+			if (showInv) {
+				var heroInfo = activeHeroAllowedWeapons();
+				var lbl = "Builds: " + (heroInfo.name != "All" ? heroInfo.name : "Meta");
+				if (invBuildsLabel != null && invBuildsLabel.text != lbl) {
+					invBuildsLabel.text = lbl;
+					invBuildsLabel.x = Math.round((180 - invBuildsLabel.width) / 2);
+				}
+				invBuildsBtn.x = Math.round((vw - 180) / 2);
+				invBuildsBtn.y = Math.round(vh - 36);
+			}
+		}
+
+		if (trainStatsBtn != null) {
+			var showTrain = trainingState != null && !blocked;
+			trainStatsBtn.visible = showTrain;
+			if (showTrain) {
+				var trHero = getTrainingSelectedHeroName();
+				var lbl = LocaleText.t("Stats: ", "Guia Stats: ") + (trHero != "" ? trHero : "Meta");
+				if (trainStatsLabel != null && trainStatsLabel.text != lbl) {
+					trainStatsLabel.text = lbl;
+					trainStatsLabel.x = Math.round((210 - trainStatsLabel.width) / 2);
+				}
+				// Place cleanly above the left hero portrait card (below the TRAINING banner)
+				trainStatsBtn.x = Math.round(vw * 0.165);
+				trainStatsBtn.y = 96;
+			}
+		}
+	}
+
+	function getTrainingUI():Dynamic {
+		if (trainingState == null)
+			return null;
+		return Reflect.field(trainingState, "mUIHeroTraining");
+	}
+
+	function getTrainingSelectedAvatar():AvatarInfo {
+		var t = getTrainingUI();
+		if (t != null) {
+			var info:Dynamic = Reflect.field(t, "mHeroInfo");
+			var fake:Dynamic = Reflect.field(t, "mFakeHeroInfo");
+			if (info != null && info != fake && Std.isOfType(info, AvatarInfo))
+				return cast info;
+		}
+		var facade = ctx.core.facade;
+		if (facade != null && facade.dbAccountInfo != null)
+			return facade.dbAccountInfo.activeAvatarInfo;
+		return null;
+	}
+
+	function getTrainingSelectedHeroName():String {
+		var av = getTrainingSelectedAvatar();
+		var facade = ctx.core.facade;
+		if (av != null && facade != null && facade.gameMaster != null) {
+			var gmH:GMHero = Dictionaries.get(facade.gameMaster.heroById, av.avatarType);
+			if (gmH != null && gmH.Name != null)
+				return gmH.Name;
+		}
+		var heroInfo = activeHeroAllowedWeapons();
+		return heroInfo.name != "All" ? heroInfo.name : "";
+	}
+
+	function openTrainingWindow(preferredHero:String = ""):Void {
+		if (trainingWin == null)
+			return;
+		if (calendarWin != null)
+			calendarWin.visible = false;
+		if (buildsWin != null)
+			buildsWin.visible = false;
+		if (plannerWin != null)
+			plannerWin.visible = false;
+		// Flush any hand-clicked Training stat points before reading live stats
+		var t = getTrainingUI();
+		if (t != null) {
+			try {
+				if (Reflect.field(t, "mPendingDBWrite") == true)
+					Reflect.callMethod(t, Reflect.field(t, "writeStatsToDatabase"), []);
+			} catch (e:Dynamic) {
+				logOnce("train_flush", "cannot flush pending training stats: " + e);
+			}
+		}
+		if (preferredHero != "") {
+			trainingWin.selectedHero = preferredHero;
+		} else {
+			var trHero = getTrainingSelectedHeroName();
+			if (trHero != "")
+				trainingWin.selectedHero = trHero;
+			else if (trainingWin.selectedHero == "" && db.heroNames.length > 0)
+				trainingWin.selectedHero = db.heroNames[0];
+		}
+		trainingWin.milestoneIdx = 0;
+		trainingWin.visible = true;
+		updateFloatingButtons();
+		refreshTrainingWindow();
+	}
+
+	function cycleTrainingHero():Void {
+		if (trainingWin == null || db.heroNames.length == 0)
+			return;
+		var idx = -1;
+		for (i in 0...db.heroNames.length) {
+			if (RatingsDb.normalizeKey(db.heroNames[i]) == RatingsDb.normalizeKey(trainingWin.selectedHero)) {
+				idx = i;
+				break;
+			}
+		}
+		trainingWin.selectedHero = db.heroNames[(idx + 1) % db.heroNames.length];
+		trainingWin.milestoneIdx = 0;
+		refreshTrainingWindow();
+	}
+
+	function refreshTrainingWindow():Void {
+		if (trainingWin == null)
+			return;
+		var hero = trainingWin.selectedHero != "" ? trainingWin.selectedHero : (db.heroNames.length > 0 ? db.heroNames[0] : "Pyromancer");
+		var guide = db.getStatGuide(hero);
+		var live = readHeroLiveStats(hero);
+		var selName = getTrainingSelectedHeroName();
+		var isSel = trainingState != null && selName != "" && RatingsDb.normalizeKey(selName) == RatingsDb.normalizeKey(hero);
+		var gems:Int = (ctx.state != null && ctx.state.account != null) ? cast ctx.state.account.gems : 0;
+		var busyMsg = pendingStatApply != null ? LocaleText.t("Applying build to " + pendingStatApply.heroName + "...",
+			"Aplicando build a " + pendingStatApply.heroName + "...") : "";
+		var autoProf = getAutoTrainProfile(hero);
+		trainingWin.refresh(ctx, hero, activeProfile, guide, live.level, live.ascension, live.stats, live.earned, isSel, gems, busyMsg, autoProf);
+		fitAndCenterWindow(trainingWin, TrainingWindow.WIN_W, TrainingWindow.WIN_H);
+	}
+
+	function loadAutoTrainPrefs():Void {
+		autoTrainByHero = new Map();
+		autoTrainCount = 0;
+		var raw:Dynamic = ctx.load("auto_train");
+		if (raw == null)
+			return;
+		var heroesObj:Dynamic = Reflect.field(raw, "heroes");
+		if (heroesObj == null)
+			return;
+		for (k in Reflect.fields(heroesObj)) {
+			var v:Dynamic = Reflect.field(heroesObj, k);
+			if (v == null)
+				continue;
+			var prof = Std.string(v);
+			if (prof == Evaluator.PROFILE_LEVELING || prof == Evaluator.PROFILE_ULT_DPS || prof == Evaluator.PROFILE_ULT_TANK) {
+				var nk = RatingsDb.normalizeKey(k);
+				if (nk != "") {
+					autoTrainByHero.set(nk, prof);
+					autoTrainCount++;
+				}
+			}
+		}
+		if (autoTrainCount > 0)
+			ctx.log("loaded auto-train plans for " + autoTrainCount + " hero(es)");
+	}
+
+	function saveAutoTrainPrefs():Void {
+		var heroesObj:Dynamic = {};
+		for (k in autoTrainByHero.keys()) {
+			var prof = autoTrainByHero.get(k);
+			if (prof != null && prof != "")
+				Reflect.setField(heroesObj, k, prof);
+		}
+		ctx.save("auto_train", {schema: 1, heroes: heroesObj});
+	}
+
+	function getAutoTrainProfile(heroName:String):String {
+		var nk = RatingsDb.normalizeKey(heroName);
+		return autoTrainByHero.exists(nk) ? autoTrainByHero.get(nk) : "";
+	}
+
+	function setAutoTrainProfile(heroName:String, profile:String):Void {
+		var nk = RatingsDb.normalizeKey(heroName);
+		if (nk == "")
+			return;
+		if (profile == null || profile == "") {
+			autoTrainByHero.remove(nk);
+		} else {
+			autoTrainByHero.set(nk, profile);
+		}
+		autoTrainCount = 0;
+		for (_ in autoTrainByHero.keys())
+			autoTrainCount++;
+		saveAutoTrainPrefs();
+		if (profile == null || profile == "") {
+			showTrainToast(LocaleText.t("Auto-Train disabled for " + heroName + ".", "Auto-Subir desactivado para " + heroName + "."), 0x90A4AE,
+				3.0, false);
+		} else {
+			showTrainToast(LocaleText.t("Auto-Train enabled for " + heroName + " (" + LocaleText.profileName(profile) + ")!",
+				"Auto-Subir activado para " + heroName + " (" + LocaleText.profileName(profile) + ")!"), 0x4DB6AC, 3.5, false);
+		}
+		if (trainingWin != null && trainingWin.visible)
+			refreshTrainingWindow();
+	}
+
+	function tickAutoTrain():Void {
+		if (autoTrainCount == 0 && autoPendingHeroId == 0)
+			return;
+		var now = haxe.Timer.stamp();
+		if (now < autoTickAt)
+			return;
+		autoTickAt = now + 0.5;
+
+		// Confirm any in-flight auto-train RPC first
+		if (autoPendingHeroId > 0) {
+			var pav = findAvatarById(autoPendingHeroId);
+			if (pav != null) {
+				var curStr = Std.int(pav.statUpgrade1) + "," + Std.int(pav.statUpgrade2) + "," + Std.int(pav.statUpgrade3) + ","
+					+ Std.int(pav.statUpgrade4);
+				if (curStr == autoPendingWanted) {
+					ctx.log("auto-train confirmed: " + autoPendingMsg);
+					showTrainToast(autoPendingMsg, 0x69F0AE, 4.5, false);
+					autoPendingHeroId = 0;
+					autoPendingWanted = "";
+					autoPendingMsg = "";
+					return;
+				}
+			}
+			if (now - autoPendingSince > 45.0) {
+				ctx.log("auto-train confirmation timed out");
+				autoPendingHeroId = 0;
+				autoPendingWanted = "";
+				autoPendingMsg = "";
+			}
+			return;
+		}
+
+		// Never auto-spend while the Training screen is open or a manual apply/retrain is running
+		if (trainingState != null || pendingStatApply != null || now < autoWaitUntil)
+			return;
+
+		var facade = ctx.core.facade;
+		if (facade == null || facade.dbAccountInfo == null || facade.dbAccountInfo.inventoryInfo == null)
+			return;
+
+		// If the local hero just leveled up inside a dungeon, ask the server once for updated skillPointsEarned
+		var activeAv = facade.dbAccountInfo.activeAvatarInfo;
+		if (activeAv != null && liveDungeonHero != null && liveDungeonHero.local && liveDungeonHero.classId == activeAv.avatarType) {
+			var liveLv:Int = cast liveDungeonHero.level;
+			var avId:Int = cast activeAv.id;
+			var cloutLv:Int = cast activeAv.cloutLevel;
+			if (liveLv > cloutLv && now >= autoRefreshAt && (avId != autoLastHeroId || liveLv > autoLastLevel || liveLv > cloutLv)) {
+				autoRefreshAt = now + 10.0;
+				try {
+					facade.dbAccountInfo.getUsersFullAccountInfo();
+				} catch (e:Dynamic) {
+					logOnce("auto_train_refresh", "cannot refresh account after dungeon level-up: " + e);
+				}
+			}
+			autoLastHeroId = avId;
+			autoLastLevel = liveLv;
+		}
+
+		try {
+			var it:Dynamic = facade.dbAccountInfo.inventoryInfo.avatars.iterator();
+			while (it.hasNext()) {
+				var av:AvatarInfo = it.next();
+				if (av == null)
+					continue;
+				var gmH:GMHero = Dictionaries.get(facade.gameMaster.heroById, av.avatarType);
+				if (gmH == null || gmH.Name == null)
+					continue;
+				var heroName = gmH.Name;
+				var prof = getAutoTrainProfile(heroName);
+				if (prof == "")
+					continue;
+				var cur = [
+					Std.int(av.statUpgrade1),
+					Std.int(av.statUpgrade2),
+					Std.int(av.statUpgrade3),
+					Std.int(av.statUpgrade4)
+				];
+				var earned = Std.int(av.skillPointsEarned);
+				var spent = cur[0] + cur[1] + cur[2] + cur[3];
+				if (earned <= spent)
+					continue;
+				var guide = db.getStatGuide(heroName);
+				if (guide == null)
+					continue;
+				var plan = guide.getProfile(prof);
+				if (plan == null)
+					continue;
+				var wanted = plan.allocateIncremental(cur, earned);
+				if (wanted[0] == cur[0] && wanted[1] == cur[1] && wanted[2] == cur[2] && wanted[3] == cur[3])
+					continue;
+
+				var key = Std.string(av.id) + ":" + wanted.join(",");
+				if (key == autoLastKey && now < autoRetryAt)
+					continue;
+				autoLastKey = key;
+				autoRetryAt = now + 30.0;
+				autoWaitUntil = now + 3.0;
+
+				var parts:Array<String> = [];
+				for (i in 0...4) {
+					var added = wanted[i] - cur[i];
+					if (added > 0 && i < guide.stats.length) {
+						var sName = LocaleText.spanish ? guide.stats[i].nameEs : guide.stats[i].nameEn;
+						parts.push("+" + added + " " + sName + " (" + wanted[i] + "/75)");
+					}
+				}
+				var msg = "Auto-Stats " + heroName + " (" + LocaleText.profileName(prof) + "): " + parts.join(", ");
+				autoPendingHeroId = cast av.id;
+				autoPendingWanted = wanted.join(",");
+				autoPendingMsg = msg;
+				autoPendingSince = now;
+				ctx.log("auto-train sending for " + heroName + ": " + cur.join(",") + " -> " + autoPendingWanted);
+				av.RPC_updateAvatarSlots(cast wanted[0], cast wanted[1], cast wanted[2], cast wanted[3], null, function(err:Dynamic) {
+					ctx.log("auto-train refused by server: " + Std.string(err));
+					autoPendingHeroId = 0;
+					autoPendingWanted = "";
+					autoPendingMsg = "";
+				});
+				return;
+			}
+		} catch (e:Dynamic) {
+			logOnce("auto_train_tick", "auto-train tick error: " + e);
+		}
+	}
+
+	function readHeroLiveStats(heroName:String):{level:Int, ascension:Int, earned:Int, stats:Array<Int>, avatar:AvatarInfo} {
+		var facade = ctx.core.facade;
+		if (facade == null || facade.dbAccountInfo == null || facade.dbAccountInfo.inventoryInfo == null)
+			return {level: 0, ascension: 0, earned: 0, stats: null, avatar: null};
+		var target = RatingsDb.normalizeKey(heroName);
+		try {
+			var it:Dynamic = facade.dbAccountInfo.inventoryInfo.avatars.iterator();
+			while (it.hasNext()) {
+				var av:AvatarInfo = it.next();
+				if (av == null)
+					continue;
+				var gmH:GMHero = Dictionaries.get(facade.gameMaster.heroById, av.avatarType);
+				if (gmH == null || gmH.Name == null)
+					continue;
+				if (RatingsDb.normalizeKey(gmH.Name) != target)
+					continue;
+				var lv:Int = cast av.cloutLevel;
+				var asc:Int = cast av.mAscensionLevel;
+				var earned:Int = Std.int(av.skillPointsEarned);
+				if (earned <= 0 && lv > 0)
+					earned = Std.int(Math.min(300, lv * 2));
+				var arr:Array<Int> = [
+					Std.int(av.statUpgrade1),
+					Std.int(av.statUpgrade2),
+					Std.int(av.statUpgrade3),
+					Std.int(av.statUpgrade4)
+				];
+				return {level: lv, ascension: asc, earned: earned, stats: arr, avatar: av};
+			}
+		} catch (e:Dynamic) {
+			logOnce("live_stats_read", "cannot read live hero stats: " + e);
+		}
+		return {level: 0, ascension: 0, earned: 0, stats: null, avatar: null};
+	}
+
+	function findAvatarById(avatarId:Int):AvatarInfo {
+		var facade = ctx.core.facade;
+		if (facade == null || facade.dbAccountInfo == null || facade.dbAccountInfo.inventoryInfo == null)
+			return null;
+		try {
+			return facade.dbAccountInfo.inventoryInfo.getAvatarInfoForAvatarInstanceId(cast avatarId);
+		} catch (e:Dynamic) {
+			logOnce("find_avatar", "cannot find avatar by id: " + e);
+		}
+		return null;
+	}
+
+	function startApplyStatBuild(heroName:String, profile:String, target:Array<Int>, needsRetrain:Bool):Void {
+		if (pendingStatApply != null || trainingState == null || target == null || target.length != 4)
+			return;
+		var live = readHeroLiveStats(heroName);
+		var av = live.avatar;
+		if (av == null)
+			return;
+		var selAv = getTrainingSelectedAvatar();
+		if (selAv == null || (cast selAv.id : Int) != (cast av.id : Int)) {
+			showTrainToast(LocaleText.t("Select " + heroName + " in Training first.", "Selecciona a " + heroName + " en Training primero."),
+				0xEF5350, 4.0, false);
+			return;
+		}
+		var sum = 0;
+		for (v in target) {
+			if (v < 0 || v > 75)
+				return;
+			sum += v;
+		}
+		if (sum > live.earned) {
+			showTrainToast(LocaleText.t("Target exceeds available training points.", "La build supera tus puntos de entrenamiento disponibles."),
+				0xEF5350, 4.0, false);
+			return;
+		}
+
+		var profLbl = LocaleText.profileName(profile);
+		var now = haxe.Timer.stamp();
+
+		if (!needsRetrain) {
+			for (i in 0...4) {
+				if (live.stats != null && target[i] < live.stats[i]) {
+					showTrainToast(LocaleText.t("Retrain is required to lower stats.", "Se necesita Retrain para bajar stats."), 0xFFB74D, 4.0, false);
+					return;
+				}
+			}
+			pendingStatApply = {
+				avatarId: cast av.id,
+				heroName: heroName,
+				profileLabel: profLbl,
+				target: target.copy(),
+				phase: "applying",
+				zeroFallbackTried: false,
+				startedAt: now
+			};
+			showTrainToast(LocaleText.t("Applying " + heroName + " (" + profLbl + "): " + target.join(" / ") + "...",
+				"Aplicando " + heroName + " (" + profLbl + "): " + target.join(" / ") + "..."), 0x4FC3F7, 15.0, false);
+			if (trainingWin != null && trainingWin.visible)
+				refreshTrainingWindow();
+			sendApplyAvatarSlots(av, target, false);
+			return;
+		}
+
+		// Direct 1-click Retrain flow: buy official Respec offer (51303, 20 Gems) -> immediately apply target stats
+		var gems:Int = (ctx.state != null && ctx.state.account != null) ? cast ctx.state.account.gems : 0;
+		if (gems < 20) {
+			showTrainToast(LocaleText.t("Not enough Gems (20 required).", "Gemas insuficientes (se necesitan 20)."), 0xEF5350, 4.0, false);
+			return;
+		}
+
+		var facade = ctx.core.facade;
+		if (facade == null)
+			return;
+
+		var t = getTrainingUI();
+		if (t != null) {
+			try
+				Reflect.setField(t, "mPendingDBWrite", false)
+			catch (e:Dynamic)
+				logOnce("train_clear_dirty", "cannot clear pending DB write flag: " + e);
+		}
+
+		pendingStatApply = {
+			avatarId: cast av.id,
+			heroName: heroName,
+			profileLabel: profLbl,
+			target: target.copy(),
+			phase: "buying_retrain",
+			zeroFallbackTried: false,
+			startedAt: now
+		};
+
+		showTrainToast(LocaleText.t("Retraining " + heroName + " (20 Gems)...", "Reentrenando " + heroName + " (20 Gemas)..."), 0xFFB74D, 25.0,
+			false);
+		if (trainingWin != null && trainingWin.visible)
+			refreshTrainingWindow();
+
+		var targetCopy = target.copy();
+		var avId:Int = cast av.id;
+		ctx.log("retrain: purchasing respec offer 51303 for " + heroName);
+		try {
+			account.StoreServices.purchaseOffer(facade, 51303, function(_:Dynamic) {
+				ctx.log("retrain: offer 51303 confirmed by server; applying target stats " + targetCopy.join(","));
+				var freshAv = findAvatarById(avId);
+				if (freshAv == null || pendingStatApply == null) {
+					pendingStatApply = null;
+					return;
+				}
+				pendingStatApply.phase = "applying";
+				pendingStatApply.startedAt = haxe.Timer.stamp();
+				showTrainToast(LocaleText.t("Retrain paid! Applying " + targetCopy.join(" / ") + "...",
+					"Retrain pagado! Aplicando " + targetCopy.join(" / ") + "..."), 0x4FC3F7, 20.0, false);
+				sendApplyAvatarSlots(freshAv, targetCopy, true);
+			}, function(err:Dynamic) {
+				ctx.log("retrain: purchaseOffer 51303 failed: " + Std.string(err));
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Retrain failed (no Gems charged).", "No se pudo completar el Retrain."), 0xEF5350, 5.0, false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			}, 0, {});
+		} catch (e:Dynamic) {
+			ctx.log("retrain: purchaseOffer exception: " + e);
+			pendingStatApply = null;
+			showTrainToast(LocaleText.t("Could not send Retrain request.", "No se pudo enviar la solicitud de Retrain."), 0xEF5350, 5.0, false);
+			if (trainingWin != null && trainingWin.visible)
+				refreshTrainingWindow();
+		}
+	}
+
+	function sendApplyAvatarSlots(av:AvatarInfo, target:Array<Int>, allowZeroFallback:Bool):Void {
+		ctx.log("applying stat build for avatar " + av.id + ": " + target.join(","));
+		try {
+			av.RPC_updateAvatarSlots(cast target[0], cast target[1], cast target[2], cast target[3], null, function(err:Dynamic) {
+				ctx.log("RPC_updateAvatarSlots refused: " + Std.string(err));
+				// If direct apply after retrain was refused, reset to 0/0/0/0 first then apply target
+				if (allowZeroFallback && pendingStatApply != null && !pendingStatApply.zeroFallbackTried) {
+					pendingStatApply.zeroFallbackTried = true;
+					pendingStatApply.phase = "zeroing";
+					pendingStatApply.startedAt = haxe.Timer.stamp();
+					ctx.log("retrying via 0,0,0,0 reset first...");
+					try {
+						av.RPC_updateAvatarSlots(0, 0, 0, 0, null, function(err2:Dynamic) {
+							ctx.log("0,0,0,0 reset also refused: " + Std.string(err2));
+							pendingStatApply = null;
+							showTrainToast(LocaleText.t("Server refused the stat build.", "El servidor rechazo la distribucion de stats."),
+								0xEF5350, 5.0, false);
+							if (trainingWin != null && trainingWin.visible)
+								refreshTrainingWindow();
+						});
+					} catch (e2:Dynamic) {
+						ctx.log("0,0,0,0 reset exception: " + e2);
+						pendingStatApply = null;
+					}
+					return;
+				}
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Server refused the stat build.", "El servidor rechazo la distribucion de stats."), 0xEF5350, 5.0, false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			});
+		} catch (e:Dynamic) {
+			ctx.log("RPC_updateAvatarSlots exception: " + e);
+			pendingStatApply = null;
+			showTrainToast(LocaleText.t("Could not send stat training request.", "No se pudo enviar la solicitud de entrenamiento."), 0xEF5350, 5.0,
+				false);
+			if (trainingWin != null && trainingWin.visible)
+				refreshTrainingWindow();
+		}
+	}
+
+	function tickPendingStatApply():Void {
+		if (pendingStatApply == null && trainToastUntil == 0.0)
+			return;
+		var now = haxe.Timer.stamp();
+		if (trainToastUntil > 0.0 && now >= trainToastUntil)
+			hideTrainToast();
+
+		if (pendingStatApply == null)
+			return;
+		var job = pendingStatApply;
+		var av = findAvatarById(job.avatarId);
+		if (av == null) {
+			pendingStatApply = null;
+			hideTrainToast();
+			return;
+		}
+		var s1 = Std.int(av.statUpgrade1);
+		var s2 = Std.int(av.statUpgrade2);
+		var s3 = Std.int(av.statUpgrade3);
+		var s4 = Std.int(av.statUpgrade4);
+
+		if (job.phase == "buying_retrain") {
+			if (now - job.startedAt >= 20.0) {
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Retrain timed out. Check your stats.", "El Retrain tardo demasiado en responder."), 0xFFB74D, 5.0,
+					false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			}
+			return;
+		}
+
+		if (job.phase == "zeroing") {
+			if (s1 == 0 && s2 == 0 && s3 == 0 && s4 == 0) {
+				job.phase = "applying";
+				job.startedAt = now;
+				sendApplyAvatarSlots(av, job.target, false);
+			} else if (now - job.startedAt >= 15.0) {
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Stat reset timed out.", "El reinicio de stats tardo demasiado."), 0xFFB74D, 5.0, false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			}
+			return;
+		}
+
+		if (job.phase == "applying") {
+			if (s1 == job.target[0] && s2 == job.target[1] && s3 == job.target[2] && s4 == job.target[3]) {
+				var t = getTrainingUI();
+				if (t != null) {
+					try {
+						Reflect.setField(t, "mPendingDBWrite", false);
+						Reflect.callMethod(t, Reflect.field(t, "updateUIFromDB"), []);
+					} catch (e:Dynamic) {
+						ctx.log("cannot refresh training UI: " + e);
+					}
+				}
+				var doneHero = job.heroName;
+				var doneProf = job.profileLabel;
+				var doneTgt = job.target.join(" / ");
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Build applied! " + doneHero + " (" + doneProf + "): " + doneTgt,
+					"Build aplicada! " + doneHero + " (" + doneProf + "): " + doneTgt), 0x66BB6A, 5.0, false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			} else if (now - job.startedAt >= 20.0) {
+				pendingStatApply = null;
+				showTrainToast(LocaleText.t("Training server timed out. Check your stats.",
+					"El servidor tardo demasiado en confirmar. Revisa tus stats."), 0xFFB74D, 5.0, false);
+				if (trainingWin != null && trainingWin.visible)
+					refreshTrainingWindow();
+			}
+		}
+	}
+
+	function showTrainToast(msg:String, accent:Int, durationSec:Float, allowCancel:Bool):Void {
+		if (trainToast == null)
+			return;
+		while (trainToast.numChildren > 0)
+			trainToast.removeChildAt(0);
+		trainToast.graphics.clear();
+
+		var tf = new TextField();
+		tf.selectable = false;
+		tf.mouseEnabled = false;
+		tf.autoSize = TextFieldAutoSize.LEFT;
+		tf.defaultTextFormat = new TextFormat("_sans", 13, accent, true);
+		tf.text = msg;
+		tf.x = 14;
+		tf.y = 8;
+
+		var cancelW = allowCancel ? 86.0 : 0.0;
+		var w = tf.width + 28 + (allowCancel ? cancelW + 10 : 0);
+		var h = 34.0;
+
+		trainToast.graphics.lineStyle(1.5, accent, 0.95);
+		trainToast.graphics.beginFill(0x10141F, 0.96);
+		trainToast.graphics.drawRoundRect(0, 0, w, h, 7, 7);
+		trainToast.graphics.endFill();
+		trainToast.addChild(tf);
+
+		if (allowCancel) {
+			var cBtn = new Sprite();
+			cBtn.buttonMode = true;
+			cBtn.mouseChildren = false;
+			cBtn.x = w - cancelW - 8;
+			cBtn.y = 5;
+			cBtn.graphics.lineStyle(1, 0xFF8A80, 0.7);
+			cBtn.graphics.beginFill(0x3A1E24, 1.0);
+			cBtn.graphics.drawRoundRect(0, 0, cancelW, 24, 4, 4);
+			cBtn.graphics.endFill();
+			var cTf = new TextField();
+			cTf.selectable = false;
+			cTf.mouseEnabled = false;
+			cTf.autoSize = TextFieldAutoSize.LEFT;
+			cTf.defaultTextFormat = new TextFormat("_sans", 11, 0xFF8A80, true);
+			cTf.text = LocaleText.t("Cancel", "Cancelar");
+			cTf.x = Math.round((cancelW - cTf.width) / 2);
+			cTf.y = Math.round((24 - cTf.height) / 2);
+			cBtn.addChild(cTf);
+			cBtn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) {
+				pendingStatApply = null;
+				hideTrainToast();
+			});
+			trainToast.addChild(cBtn);
+		}
+
+		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
+		trainToast.x = Math.round((vw - w) / 2);
+		trainToast.y = 84;
+		trainToast.visible = true;
+		trainToastUntil = haxe.Timer.stamp() + durationSec;
+	}
+
+	function hideTrainToast():Void {
+		trainToastUntil = 0.0;
+		if (trainToast != null)
+			trainToast.visible = false;
 	}
 
 	function openBuildsWindow(preferredHero:String = ""):Void {
@@ -403,6 +1183,8 @@ class Main extends Mod {
 			calendarWin.visible = false;
 		if (plannerWin != null)
 			plannerWin.visible = false;
+		if (trainingWin != null)
+			trainingWin.visible = false;
 		if (preferredHero != "") {
 			buildsWin.selectedHero = preferredHero;
 		} else {
@@ -413,7 +1195,7 @@ class Main extends Mod {
 				buildsWin.selectedHero = db.heroNames[0];
 		}
 		buildsWin.visible = true;
-		updateInvBuildsButton();
+		updateFloatingButtons();
 		refreshBuildsWindow();
 	}
 
@@ -424,6 +1206,8 @@ class Main extends Mod {
 			calendarWin.visible = false;
 		if (buildsWin != null)
 			buildsWin.visible = false;
+		if (trainingWin != null)
+			trainingWin.visible = false;
 		if (preferredHero != "") {
 			plannerWin.selectedHero = preferredHero;
 		} else {
@@ -435,7 +1219,7 @@ class Main extends Mod {
 		}
 		plannerWin.page = 0;
 		plannerWin.visible = true;
-		updateInvBuildsButton();
+		updateFloatingButtons();
 		refreshPlannerWindow();
 	}
 
@@ -802,6 +1586,8 @@ class Main extends Mod {
 
 	function onEnterFrame(_:Event):Void {
 		frameCount++;
+		tickPendingStatApply();
+		tickAutoTrain();
 		var inTown = ctx.state != null && ctx.state.inTown;
 		var inShopOrInv = (inventoryState != null || shopState != null);
 
@@ -815,7 +1601,7 @@ class Main extends Mod {
 		LocaleText.profileKeyLabel = profileKey != null ? profileKey.label : "";
 
 		var modalOpen = (calendarWin != null && calendarWin.visible) || (buildsWin != null && buildsWin.visible)
-			|| (plannerWin != null && plannerWin.visible);
+			|| (plannerWin != null && plannerWin.visible) || (trainingWin != null && trainingWin.visible);
 		if (modalOpen) {
 			for (p in panels)
 				p.visible = false;
@@ -849,10 +1635,11 @@ class Main extends Mod {
 		for (i in used...panels.length)
 			panels[i].visible = false;
 
-		if (inTown && inShopOrInv) {
+		if (inTown && (inShopOrInv || trainingState != null)) {
 			if (frameCount % MARKS_INTERVAL == 0) {
-				redrawSlotMarks();
-				updateInvBuildsButton();
+				if (inShopOrInv)
+					redrawSlotMarks();
+				updateFloatingButtons();
 			}
 		} else {
 			clearMarksIfNeeded();

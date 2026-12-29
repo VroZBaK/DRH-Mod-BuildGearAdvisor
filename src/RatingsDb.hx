@@ -107,10 +107,138 @@ class HeroBuild {
 	}
 }
 
+class StatMeta {
+	public var index:Int;
+	public var constant:String;
+	public var nameEn:String;
+	public var nameEs:String;
+	public var iconName:String;
+
+	public function new(index:Int, constant:String, nameEn:String, nameEs:String, iconName:String) {
+		this.index = index;
+		this.constant = constant;
+		this.nameEn = nameEn;
+		this.nameEs = nameEs;
+		this.iconName = iconName;
+	}
+}
+
+class StatStep {
+	public var statIndex:Int;
+	public var cap:Int;
+
+	public function new(statIndex:Int, cap:Int) {
+		this.statIndex = statIndex;
+		this.cap = cap;
+	}
+}
+
+class StatProfilePlan {
+	public var steps:Array<StatStep>;
+	public var noteEn:String;
+	public var noteEs:String;
+	public var ascNoteEn:String;
+	public var ascNoteEs:String;
+
+	public function new(steps:Array<StatStep>, noteEn:String, noteEs:String, ascNoteEn:String, ascNoteEs:String) {
+		this.steps = steps;
+		this.noteEn = noteEn;
+		this.noteEs = noteEs;
+		this.ascNoteEn = ascNoteEn;
+		this.ascNoteEs = ascNoteEs;
+	}
+
+	/** Allocates `totalPoints` (0..300) sequentially across the 4 stats following the priority steps (max 75 each). */
+	public function allocate(totalPoints:Int):Array<Int> {
+		var alloc = [0, 0, 0, 0];
+		var rem = totalPoints;
+		if (rem < 0)
+			rem = 0;
+		if (rem > 300)
+			rem = 300;
+		for (st in steps) {
+			if (rem <= 0)
+				break;
+			var idx = st.statIndex;
+			if (idx < 0 || idx > 3)
+				continue;
+			var cap = st.cap > 75 ? 75 : st.cap;
+			var need = cap - alloc[idx];
+			if (need <= 0)
+				continue;
+			var add = need < rem ? need : rem;
+			alloc[idx] += add;
+			rem -= add;
+		}
+		return alloc;
+	}
+
+	/**
+	 * Spends only currently unspent points (`earned - sum(current)`) in priority order without ever lowering
+	 * any already-allocated stat (safe for live auto-leveling in dungeons and town).
+	 */
+	public function allocateIncremental(current:Array<Int>, earned:Int):Array<Int> {
+		var result = current.copy();
+		if (result.length != 4)
+			return result;
+		var spent = result[0] + result[1] + result[2] + result[3];
+		var cappedEarned = earned > 300 ? 300 : earned;
+		var available = cappedEarned - spent;
+		if (available <= 0)
+			return result;
+		for (st in steps) {
+			if (available <= 0)
+				break;
+			var idx = st.statIndex;
+			if (idx < 0 || idx > 3)
+				continue;
+			var cap = st.cap > 75 ? 75 : st.cap;
+			if (result[idx] < cap) {
+				var need = cap - result[idx];
+				var give = need < available ? need : available;
+				result[idx] += give;
+				available -= give;
+			}
+		}
+		for (i in 0...4) {
+			if (available <= 0)
+				break;
+			if (result[i] < 75) {
+				var need = 75 - result[i];
+				var give = need < available ? need : available;
+				result[i] += give;
+				available -= give;
+			}
+		}
+		return result;
+	}
+}
+
+class HeroStatGuide {
+	public var heroName:String;
+	public var stats:Array<StatMeta>;
+	public var profiles:Map<String, StatProfilePlan>;
+
+	public function new(heroName:String, stats:Array<StatMeta>, profiles:Map<String, StatProfilePlan>) {
+		this.heroName = heroName;
+		this.stats = stats;
+		this.profiles = profiles;
+	}
+
+	public function getProfile(profile:String):StatProfilePlan {
+		if (profiles.exists(profile))
+			return profiles.get(profile);
+		if (profiles.exists("ultimate_dps"))
+			return profiles.get("ultimate_dps");
+		return null;
+	}
+}
+
 class RatingsDb {
 	public var weapons:Map<Int, WeaponRule> = new Map();
 	public var legendaries:Map<String, LegendaryRule> = new Map();
 	public var buildsByHero:Map<String, Map<String, Array<HeroBuild>>> = new Map();
+	public var statGuidesByHero:Map<String, HeroStatGuide> = new Map();
 	public var heroNames:Array<String> = [];
 	public var defaultLegendaryTier:String = "B";
 	public var loadedCount:Int = 0;
@@ -297,6 +425,59 @@ class RatingsDb {
 				heroNames.sort(Reflect.compare);
 			}
 
+			var statBlock:Dynamic = Reflect.field(parsed, "statBuilds");
+			if (statBlock != null) {
+				for (heroKey in Reflect.fields(statBlock)) {
+					var hObj:Dynamic = Reflect.field(statBlock, heroKey);
+					if (hObj == null)
+						continue;
+					var rawStats:Array<Dynamic> = Reflect.field(hObj, "stats");
+					var statsArr:Array<StatMeta> = [];
+					if (rawStats != null) {
+						for (s in rawStats) {
+							if (s == null)
+								continue;
+							var sIdx:Dynamic = Reflect.field(s, "index");
+							var sConst:Dynamic = Reflect.field(s, "constant");
+							var sEn:Dynamic = Reflect.field(s, "nameEn");
+							var sEs:Dynamic = Reflect.field(s, "nameEs");
+							var sIcon:Dynamic = Reflect.field(s, "iconName");
+							statsArr.push(new StatMeta(sIdx != null ? Std.int(sIdx) : statsArr.length, sConst != null ? Std.string(sConst) : "",
+								sEn != null ? Std.string(sEn) : "", sEs != null ? Std.string(sEs) : "", sIcon != null ? Std.string(sIcon) : ""));
+						}
+					}
+					var profMap:Map<String, StatProfilePlan> = new Map();
+					var rawProfs:Dynamic = Reflect.field(hObj, "profiles");
+					if (rawProfs != null) {
+						for (pk in Reflect.fields(rawProfs)) {
+							var pObj:Dynamic = Reflect.field(rawProfs, pk);
+							if (pObj == null)
+								continue;
+							var rawSteps:Array<Dynamic> = Reflect.field(pObj, "steps");
+							var stepsArr:Array<StatStep> = [];
+							if (rawSteps != null) {
+								for (st in rawSteps) {
+									if (st == null)
+										continue;
+									var stIdx:Dynamic = Reflect.field(st, "stat");
+									var stCap:Dynamic = Reflect.field(st, "cap");
+									if (stIdx != null && stCap != null)
+										stepsArr.push(new StatStep(Std.int(stIdx), Std.int(stCap)));
+								}
+							}
+							var nEn:Dynamic = Reflect.field(pObj, "noteEn");
+							var nEs:Dynamic = Reflect.field(pObj, "noteEs");
+							var aEn:Dynamic = Reflect.field(pObj, "ascNoteEn");
+							var aEs:Dynamic = Reflect.field(pObj, "ascNoteEs");
+							profMap.set(pk, new StatProfilePlan(stepsArr, nEn != null ? Std.string(nEn) : "", nEs != null ? Std.string(nEs) : "",
+								aEn != null ? Std.string(aEn) : "", aEs != null ? Std.string(aEs) : ""));
+						}
+					}
+					if (statsArr.length == 4)
+						statGuidesByHero.set(normalizeKey(heroKey), new HeroStatGuide(heroKey, statsArr, profMap));
+				}
+			}
+
 			log("loaded " + loadedCount + " weapons & " + loadedBuildsCount + " builds from ratings.json");
 		} catch (e:Dynamic) {
 			log("failed to parse ratings.json: " + e);
@@ -317,6 +498,11 @@ class RatingsDb {
 		if (pm.exists("ultimate_dps"))
 			return pm.get("ultimate_dps");
 		return [];
+	}
+
+	public function getStatGuide(heroName:String):HeroStatGuide {
+		var hk = normalizeKey(heroName);
+		return statGuidesByHero.exists(hk) ? statGuidesByHero.get(hk) : null;
 	}
 
 	public function getLegendary(constant:String, displayName:String):LegendaryRule {

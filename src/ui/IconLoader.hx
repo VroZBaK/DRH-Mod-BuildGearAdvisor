@@ -15,6 +15,7 @@ import openfl.display.Sprite;
 /** Loads official modifier and weapon icons through API 1.8 `context.art` with zero per-frame work. */
 class IconLoader {
 	public static inline final MODIFIER_SWF = "Resources/Art2D/Icons/Modifier/db_icons_modifier.swf";
+	public static inline final STATS_SWF = "Resources/Art2D/Icons/Stats/db_icon_stats.swf";
 
 	static var missing:Map<String, Bool> = new Map();
 	static var iconByModType:Map<String, String> = new Map();
@@ -110,6 +111,10 @@ class IconLoader {
 
 	public static function attachModifierIcon(ctx:Context, symbol:String, size:Float, target:Sprite, x:Float, y:Float):Void {
 		attachSwfSymbol(ctx, MODIFIER_SWF, symbol, size, target, x, y);
+	}
+
+	public static function attachStatIcon(ctx:Context, symbol:String, size:Float, target:Sprite, x:Float, y:Float):Void {
+		attachSwfSymbol(ctx, STATS_SWF, symbol, size, target, x, y);
 	}
 
 	/** Attaches the official weapon icon (matching level and legendary look) inside a subtle framed badge. */

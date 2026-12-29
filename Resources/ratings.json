@@ -5962,5 +5962,931 @@
         }
       ]
     }
+  },
+  "statBuilds": {
+    "Pyromancer": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "FLAME_DPS",
+          "nameEn": "Burning Damage",
+          "iconName": "db_icon_fireBurn",
+          "nameEs": "Dano Quemadura"
+        },
+        {
+          "index": 1,
+          "constant": "FLAME_BURST",
+          "nameEn": "Fire Burst Damage",
+          "iconName": "db_icon_firepower",
+          "nameEs": "Dano Explosion"
+        },
+        {
+          "index": 2,
+          "constant": "MANA_BOOST",
+          "nameEn": "Mana Upgrade",
+          "iconName": "db_icon_mp_regen",
+          "nameEs": "Mejora Mana"
+        },
+        {
+          "index": 3,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 30
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Flat +3/pt Fire Burst multiplies low-level weapon damage massively; 30 Mana first stops you running dry.",
+          "noteEs": "Nv 1-99: El +3 plano de Explosion multiplica muchisimo el dano de armas bajas; 30 Mana primero evita quedarte seco.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 0 Burn / 75 Burst / 75 Mana / 50 HP.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 0 Quem / 75 Burst / 75 Mana / 50 HP."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS: Pyro has very low base HP (75 HP avoids one-shots) and needs 75 Mana for Meteor/Pulse spam. Put remaining pts in Burst.",
+          "noteEs": "UR DPS: Pyro tiene poca vida base (75 HP evita morir de 1 golpe) y necesita 75 Mana para spamear Meteor/Pulse. El resto va a Explosion.",
+          "ascNoteEn": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Burst -> 75  |  Asc 3-10: Burn -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Burst -> 75  |  Asc 3-10: Quemadura -> 75 (75/75/75/75)."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Safe/Utility: Max HP + Mana first for maximum survival & rune uptime, then Burning DoT for safe chip damage.",
+          "noteEs": "UR Seguro/Utilidad: Maximiza Vida + Mana primero para aguantar y spamear runas; luego Quemadura para dano seguro.",
+          "ascNoteEn": "Asc 0 (200): 50/0/75/75  |  Asc 1-3 (+30): Burn -> 75  |  Asc 3-10: Burst -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 50/0/75/75  |  Asc 1-3 (+30): Quem -> 75  |  Asc 3-10: Burst -> 75 (75/75/75/75)."
+        }
+      }
+    },
+    "Berserker": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "MELEE_ATK",
+          "nameEn": "Melee Power",
+          "iconName": "db_icon_melee_atk",
+          "nameEs": "Poder Melee"
+        },
+        {
+          "index": 1,
+          "constant": "FURY",
+          "nameEn": "Fury",
+          "iconName": "db_icon_fury",
+          "nameEs": "Furia (Vel + RegHP)"
+        },
+        {
+          "index": 2,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        },
+        {
+          "index": 3,
+          "constant": "MASTER_DEFENSE",
+          "nameEn": "Ultimate Defense",
+          "iconName": "db_icon_defense_all",
+          "nameEs": "Defensa Definitiva"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 0,
+              "cap": 50
+            },
+            {
+              "stat": 1,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Flat Melee Power + Fury (attack speed & HP regen) shreds story maps effortlessly.",
+          "noteEs": "Nv 1-99: Poder Melee plano + Furia (vel. de ataque y regen HP) borra la campana rapidisimo.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Melee / 75 Fury / 50 HP / 0 Ult Def.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Melee / 75 Furia / 50 HP / 0 Def."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Tank (Main Role): Unanimous meta is 0 Melee / 50 Fury / 75 HP / 75 Ult Def at Asc 0 so you survive high UR floors.",
+          "noteEs": "UR Tank (Rol principal): Meta unanime 0 Melee / 50 Furia / 75 HP / 75 Def Definitiva en Asc 0 para tanquear pisos altos.",
+          "ascNoteEn": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Fury -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Furia -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75)."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS: Fury 75 maximizes swing speed & regen; flat Melee Power falls off on Lv 100+ weapons until Ascensions.",
+          "noteEs": "UR DPS: Furia 75 maximiza vel. de ataque y regen; el Poder Melee plano rinde menos en armas Nv 100+ hasta ascender.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Ult Def -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Def -> 75 (75/75/75/75)."
+        }
+      }
+    },
+    "Dragon Knight": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "MELEE_ATK",
+          "nameEn": "Melee Power",
+          "iconName": "db_icon_melee_atk",
+          "nameEs": "Poder Melee"
+        },
+        {
+          "index": 1,
+          "constant": "SUPER_SPEED",
+          "nameEn": "Super Speed",
+          "iconName": "db_icon_superSpeed",
+          "nameEs": "Super Velocidad"
+        },
+        {
+          "index": 2,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        },
+        {
+          "index": 3,
+          "constant": "MP_BOOST",
+          "nameEn": "Max Mana",
+          "iconName": "db_icon_mp_boost",
+          "nameEs": "Mana Maximo"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 40
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 50
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Super Speed gives BOTH move & attack speed; pairing it with 75 Melee Power flies through story floors.",
+          "noteEs": "Nv 1-99: Super Velocidad da movimiento + vel. de ataque; combinada con 75 Melee volas por la historia.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Melee / 75 Super Speed / 50 HP / 0 Mana.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Melee / 75 Super Vel / 50 HP / 0 Mana."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS (#1 UR Hero): Skip flat Melee at Asc 0; 75 Super Speed + 75 HP + 50 Mana sustains Halberd + Strike + Charm loops.",
+          "noteEs": "UR DPS (#1 en UR): Salta Melee plano en Asc 0; 75 Super Vel + 75 HP + 50 Mana sostiene el loop de Halberd + Strike + Charms.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Mana -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Mana -> 75 (75/75/75/75)."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Tank: Max HP + Super Speed + Mana first to chain Defense & Attack Charm i-frames nonstop.",
+          "noteEs": "UR Tank: Maximiza HP + Super Vel + Mana primero para encadenar i-frames de Defense y Attack Charm sin parar.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-3 (+30): Mana -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-3 (+30): Mana -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75)."
+        }
+      }
+    },
+    "Ghost Samurai": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "MELEE_ATK",
+          "nameEn": "Melee Power",
+          "iconName": "db_icon_melee_atk",
+          "nameEs": "Poder Melee"
+        },
+        {
+          "index": 1,
+          "constant": "SPIRIT_POWER",
+          "nameEn": "Spirit Energy",
+          "iconName": "db_icon_spirit_power",
+          "nameEs": "Energia Espiritual"
+        },
+        {
+          "index": 2,
+          "constant": "MOVEMENT",
+          "nameEn": "Movement Speed",
+          "iconName": "db_icon_movement",
+          "nameEs": "Vel. Movimiento"
+        },
+        {
+          "index": 3,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 35
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Movement + Melee Power + Spirit Energy makes Kusanagi/Muramasa slice through story maps rapidly.",
+          "noteEs": "Nv 1-99: Movimiento + Poder Melee + Energia Espiritual hacen que Kusanagi/Muramasa vuelen por la campana.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Melee / 75 Spirit / 50 Move / 0 HP.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Melee / 75 Espiritu / 50 Mov / 0 HP."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS (#2 UR Hero): 0 Melee at Asc 0 (high base Power katanas). Max Spirit Energy + HP + 50 Move to spam Muramasa safely.",
+          "noteEs": "UR DPS (#2 en UR): 0 Melee en Asc 0 (las katanas ya tienen mucho Power base). Max Espiritu + HP + 50 Mov para spamear Muramasa.",
+          "ascNoteEn": "Asc 0 (200): 0/75/50/75  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Move -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/50/75  |  Asc 1-8: Melee -> 75  |  Asc 8-10: Mov -> 75 (75/75/75/75)."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Bruiser/Tank: Max HP + Spirit Energy + Movement first to survive & kite crowds on high floors.",
+          "noteEs": "UR Bruiser/Tank: Max HP + Energia Espiritual + Movimiento primero para aguantar y kitear hordas en pisos altos.",
+          "ascNoteEn": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Move -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Mov -> 75  |  Asc 3-10: Melee -> 75 (75/75/75/75)."
+        }
+      }
+    },
+    "Ranger": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "SHOOT_ATK",
+          "nameEn": "Shooting Power",
+          "iconName": "db_icon_shoot_atk",
+          "nameEs": "Poder Disparo"
+        },
+        {
+          "index": 1,
+          "constant": "SHOOT_SPD",
+          "nameEn": "Shooting Speed",
+          "iconName": "db_icon_shoot_spd",
+          "nameEs": "Vel. Disparo"
+        },
+        {
+          "index": 2,
+          "constant": "MOVEMENT",
+          "nameEn": "Movement Speed",
+          "iconName": "db_icon_movement",
+          "nameEs": "Vel. Movimiento"
+        },
+        {
+          "index": 3,
+          "constant": "MP_BOOST",
+          "nameEn": "Max Mana",
+          "iconName": "db_icon_mp_boost",
+          "nameEs": "Mana Maximo"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 35
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 50
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Shoot Power + Shoot Speed delete story mobs while 50 Movement speeds up every dungeon.",
+          "noteEs": "Nv 1-99: Poder + Vel. de Disparo derriten la historia y 50 Movimiento acelera cada mapa.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Shoot / 75 Speed / 50 Move / 0 Mana.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Disparo / 75 Vel / 50 Mov / 0 Mana."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS: 75 Shoot Speed + 75 Movement lets you dodge everything & kite while 50 Mana powers Scrolls & charged bows.",
+          "noteEs": "UR DPS: 75 Vel. Disparo + 75 Movimiento te dejan esquivar todo y kitear; 50 Mana banca Speed Scroll y arcos cargados.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Shoot Power -> 75  |  Asc 8-10: Mana -> 75 (75/75/75/75).",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Poder Disparo -> 75  |  Asc 8-10: Mana -> 75 (75/75/75/75)."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Support/Kiter: Max Movement + Max Mana first so you never get caught and spam Speed + Heal Scrolls nonstop.",
+          "noteEs": "UR Soporte/Kiter: Max Movimiento + Mana Maximo primero para no morir nunca y spamear Speed + Heal Scroll sin freno.",
+          "ascNoteEn": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Shoot Spd -> 75  |  Asc 3-10: Shoot Pwr -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Vel. Disparo -> 75  |  Asc 3-10: Poder -> 75."
+        }
+      }
+    },
+    "Sorcerer": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "MAGIC_ATK",
+          "nameEn": "Magic Power",
+          "iconName": "db_icon_magic_atk",
+          "nameEs": "Poder Magico"
+        },
+        {
+          "index": 1,
+          "constant": "MP_REGEN",
+          "nameEn": "Mana Regen",
+          "iconName": "db_icon_mp_regen",
+          "nameEs": "Regen. Mana"
+        },
+        {
+          "index": 2,
+          "constant": "MAGIC_COOLDOWN",
+          "nameEn": "Clockwork",
+          "iconName": "db_icon_cooldown_reduction",
+          "nameEs": "Relojeria (CDR + Vel)"
+        },
+        {
+          "index": 3,
+          "constant": "MP_BOOST",
+          "nameEn": "Max Mana",
+          "iconName": "db_icon_mp_boost",
+          "nameEs": "Mana Maximo"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 35
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Magic Power + Clockwork (cast speed & CDR) + Mana Regen let you spam staves and books smoothly.",
+          "noteEs": "Nv 1-99: Poder Magico + Relojeria (casteo y CDR) + Regen Mana te dejan spamear bastones y libros sin frenar.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Magic / 50 Mana Reg / 75 Clockwork / 0 Max Mana.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Magia / 50 RegMana / 75 Relojeria / 0 Mana."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 50
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS: 75 Clockwork is mandatory for cast speed & book/scroll CDR; 75 Mana Regen + 50 Max Mana sustains Blast Staff spam.",
+          "noteEs": "UR DPS: 75 Relojeria es obligatoria por casteo y CDR en libros/scrolls; 75 Regen + 50 Mana banca el spameo de Blast Staff.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Magic Power -> 75  |  Asc 8-10: Max Mana -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-8: Poder Magico -> 75  |  Asc 8-10: Mana Max -> 75."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Support/Healer: 75 Clockwork + 75 Max Mana lets you spam AoE Heal Scroll, Speed Scroll & Shockwave Book nonstop.",
+          "noteEs": "UR Soporte/Healer: 75 Relojeria + 75 Mana Maximo permite spamear Heal Scroll, Speed Scroll y Shockwave Book sin parar.",
+          "ascNoteEn": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): Mana Reg -> 75  |  Asc 3-10: Magic Pwr -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/50/75/75  |  Asc 1-3 (+30): RegMana -> 75  |  Asc 3-10: Poder Magico -> 75."
+        }
+      }
+    },
+    "Battle Chef": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "MELEE_ATK",
+          "nameEn": "Melee Power",
+          "iconName": "db_icon_melee_atk",
+          "nameEs": "Poder Melee"
+        },
+        {
+          "index": 1,
+          "constant": "COOKING",
+          "nameEn": "Cooking",
+          "iconName": "db_icon_cooking",
+          "nameEs": "Cocina (Comida + Buffs)"
+        },
+        {
+          "index": 2,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        },
+        {
+          "index": 3,
+          "constant": "MP_REGEN",
+          "nameEn": "Mana Regen",
+          "iconName": "db_icon_mp_regen",
+          "nameEs": "Regen. Mana"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 0,
+              "cap": 60
+            },
+            {
+              "stat": 1,
+              "cap": 50
+            },
+            {
+              "stat": 2,
+              "cap": 40
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Melee Power + Cooking lets Butcher's Knife shred story floors while keeping food buffs up constantly.",
+          "noteEs": "Nv 1-99: Poder Melee + Cocina hacen que Butcher's Knife vuele en historia manteniendote siempre buffeado y curado.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Melee / 75 Cooking / 40 HP / 10 Mana Reg.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Melee / 75 Cocina / 40 HP / 10 RegMana."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Support/Tank (Main Role): 75 HP + 75 Cooking (doubles buff duration & boosts drops) + 50 Mana Regen for endless Pots.",
+          "noteEs": "UR Soporte/Tank (Rol principal): 75 HP + 75 Cocina (duplica duracion de buffs y drops) + 50 RegMana para ollas infinitas.",
+          "ascNoteEn": "Asc 0 (200): 0/75/75/50  |  Asc 1-3 (+30): Mana Reg -> 75  |  Asc 3-10: Melee -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/75/75/50  |  Asc 1-3 (+30): RegMana -> 75  |  Asc 3-10: Melee -> 75."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 50
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Offensive Chef: Keep 75 Cooking (self-buffs) + 75 HP, put 50 in Melee Power and lean on Aptitude weapons for mana.",
+          "noteEs": "UR Chef Ofensivo: Mantene 75 Cocina (buffs) + 75 HP, 50 en Melee y apoyate en armas con Aptitude para el mana.",
+          "ascNoteEn": "Asc 0 (200): 50/75/75/0  |  Asc 1-8: Mana Reg -> 75  |  Asc 8-10: Melee -> 75.",
+          "ascNoteEs": "Asc 0 (200): 50/75/75/0  |  Asc 1-8: RegMana -> 75  |  Asc 8-10: Melee -> 75."
+        }
+      }
+    },
+    "Vampire Hunter": {
+      "stats": [
+        {
+          "index": 0,
+          "constant": "SHOOT_ATK",
+          "nameEn": "Shooting Power",
+          "iconName": "db_icon_shoot_atk",
+          "nameEs": "Poder Disparo"
+        },
+        {
+          "index": 1,
+          "constant": "MP_REGEN",
+          "nameEn": "Mana Regen",
+          "iconName": "db_icon_mp_regen",
+          "nameEs": "Regen. Mana"
+        },
+        {
+          "index": 2,
+          "constant": "TRAP_POWER",
+          "nameEn": "Trap Power",
+          "iconName": "db_icon_trap_atk",
+          "nameEs": "Poder Trampas"
+        },
+        {
+          "index": 3,
+          "constant": "HP_BOOST",
+          "nameEn": "Max Health",
+          "iconName": "db_icon_hp_boost",
+          "nameEs": "Vida Maxima"
+        }
+      ],
+      "profiles": {
+        "leveling": {
+          "steps": [
+            {
+              "stat": 0,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 50
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            }
+          ],
+          "noteEn": "Lv 1-99: Shoot Power + Mana Regen + Trap Power melts hallways and bosses with Heavy Crossbow + Napalm.",
+          "noteEs": "Nv 1-99: Poder Disparo + RegMana + Poder Trampas derrite pasillos y jefes con Heavy Crossbow + Napalm.",
+          "ascNoteEn": "Story target at Lv 100 (200 pts): 75 Shoot / 50 Mana Reg / 75 Trap / 0 HP.",
+          "ascNoteEs": "Objetivo Historia Nv 100 (200 pts): 75 Disparo / 50 RegMana / 75 Trampas / 0 HP."
+        },
+        "ultimate_dps": {
+          "steps": [
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR DPS: 75 Mana Regen + 75 HP keeps Napalm/Garlic rolling safely; Trap Power scales % multiplicatively (beats flat Shoot Power at Asc 0).",
+          "noteEs": "UR DPS: 75 RegMana + 75 HP sostiene Napalm/Garlic sin morir; Poder Trampas escala en % (rinde mas que Disparo plano en Asc 0).",
+          "ascNoteEn": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Trap Pwr -> 75  |  Asc 3-10: Shoot Pwr -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Poder Trampas -> 75  |  Asc 3-10: Disparo -> 75."
+        },
+        "ultimate_tank": {
+          "steps": [
+            {
+              "stat": 3,
+              "cap": 75
+            },
+            {
+              "stat": 1,
+              "cap": 75
+            },
+            {
+              "stat": 2,
+              "cap": 75
+            },
+            {
+              "stat": 0,
+              "cap": 75
+            }
+          ],
+          "noteEn": "UR Zone Control: Max HP + Mana Regen first to lock entire rooms down with Garlic + Napalm traps.",
+          "noteEs": "UR Control de Zona: Max HP + RegMana primero para paralizar salas enteras con Garlic + Napalm.",
+          "ascNoteEn": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Trap Pwr -> 75  |  Asc 3-10: Shoot Pwr -> 75.",
+          "ascNoteEs": "Asc 0 (200): 0/75/50/75  |  Asc 1-3 (+30): Trampas -> 75  |  Asc 3-10: Disparo -> 75."
+        }
+      }
+    }
   }
 }
