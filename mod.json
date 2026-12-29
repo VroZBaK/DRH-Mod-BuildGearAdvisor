@@ -2,7 +2,7 @@
   "id": "weapon_evaluator",
   "name": "Weapon Evaluator",
   "description": "Rates weapons S+ to D (0-100) with ranked combos, legendary synergy, sub-roles, and smart comparisons.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": "VroZ",
   "api": "1.8",
   "drh": "21",

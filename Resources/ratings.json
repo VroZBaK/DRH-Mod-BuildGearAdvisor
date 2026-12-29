@@ -157,11 +157,11 @@
     "30402": {
       "name": "Storm Spear (Gungnir)",
       "hero": "Dragon Knight",
-      "weaponTier": "S",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "A",
-        "leveling": "S"
+        "ultimate_dps": "A",
+        "ultimate_tank": "B",
+        "leveling": "A"
       },
       "combos": [
         {
@@ -170,7 +170,7 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Normal Atk"
+          "subRole": "Single Target"
         },
         {
           "mods": [
@@ -178,12 +178,7 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold Burst",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "Hold Burst"
         },
         {
           "mods": [
@@ -191,7 +186,7 @@
             "CRIT_CHANCE"
           ],
           "rank": 2,
-          "subRole": "Normal Atk"
+          "subRole": "Single Target"
         },
         {
           "mods": [
@@ -199,7 +194,7 @@
             "DAMAGE"
           ],
           "rank": 3,
-          "subRole": "Normal Atk"
+          "subRole": "Single Target"
         }
       ],
       "legendarySynergy": [
@@ -219,28 +214,10 @@
         {
           "mods": [
             "ATKSPD",
-            "KNOCKBACK"
-          ],
-          "rank": 1,
-          "subRole": "CC/Melee",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "ATKSPD",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Normal Atk",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 2,
-            "leveling": 1
-          }
+          "subRole": "360 AoE Hold"
         },
         {
           "mods": [
@@ -248,20 +225,36 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold Burst",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "360 AoE Burst"
         },
         {
           "mods": [
             "ATKSPD",
             "CRIT_CHANCE"
           ],
+          "rank": 2,
+          "subRole": "Normal/Hold"
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "KNOCKBACK"
+          ],
+          "rank": 2,
+          "subRole": "CC/Melee",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 2
+          }
+        },
+        {
+          "mods": [
+            "CRIT_CHANCE",
+            "DAMAGE"
+          ],
           "rank": 3,
-          "subRole": "Normal Atk"
+          "subRole": "DPS"
         }
       ],
       "legendarySynergy": [
@@ -272,11 +265,11 @@
     "30412": {
       "name": "Glaive (Moon Blade)",
       "hero": "Dragon Knight",
-      "weaponTier": "S",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
+        "ultimate_dps": "A",
         "ultimate_tank": "A",
-        "leveling": "S"
+        "leveling": "A"
       },
       "combos": [
         {
@@ -285,7 +278,7 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Normal Atk"
+          "subRole": "Front AoE"
         },
         {
           "mods": [
@@ -319,11 +312,11 @@
     "30421": {
       "name": "Strike Spear",
       "hero": "Dragon Knight",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "B",
-        "leveling": "A"
+        "ultimate_dps": "S",
+        "ultimate_tank": "A",
+        "leveling": "S"
       },
       "combos": [
         {
@@ -332,15 +325,7 @@
             "PIERCE"
           ],
           "rank": 1,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 2,
-          "subRole": "DPS"
+          "subRole": "Dash/Bats"
         },
         {
           "mods": [
@@ -348,7 +333,15 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold Burst"
+          "subRole": "Burst Dash"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Dash DPS"
         },
         {
           "mods": [
@@ -356,14 +349,14 @@
             "CRIT_CHANCE"
           ],
           "rank": 3,
-          "subRole": "DPS"
+          "subRole": "Dash DPS"
         },
         {
           "mods": [
             "PIERCE",
             "DAMAGE"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "Mobbing"
         },
         {
@@ -371,17 +364,18 @@
             "MANA_COST",
             "KNOCKBACK"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "CC",
           "rankByProfile": {
             "ultimate_dps": 5,
-            "ultimate_tank": 2,
+            "ultimate_tank": 1,
             "leveling": 4
           }
         }
       ],
       "legendarySynergy": [
         "APTITUDE",
+        "ACCELERATION",
         "BUSTER_GENERATOR"
       ]
     },
@@ -397,10 +391,26 @@
       "combos": [
         {
           "mods": [
+            "CHARGE_DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "Burst (+5 Proj)"
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "DPS (+5 Proj)"
+        },
+        {
+          "mods": [
             "MANA_COST",
             "DAMAGE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "DPS"
         },
         {
@@ -410,22 +420,6 @@
           ],
           "rank": 2,
           "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst"
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "SCALING"
-          ],
-          "rank": 2,
-          "subRole": "Scaling DPS"
         },
         {
           "mods": [
@@ -486,13 +480,13 @@
       ]
     },
     "30431": {
-      "name": "Claw Charm",
+      "name": "Attack Charm (Claw / Wrath)",
       "hero": "Dragon Knight",
       "weaponTier": "S",
       "weaponTierByProfile": {
         "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -501,7 +495,7 @@
             "INCREASE_COLLISION"
           ],
           "rank": 1,
-          "subRole": "Team Buff"
+          "subRole": "I-Frame/Atk Buff"
         },
         {
           "mods": [
@@ -509,7 +503,7 @@
             "MANA_COST"
           ],
           "rank": 2,
-          "subRole": "Spam Buff"
+          "subRole": "Spam I-Frame"
         },
         {
           "mods": [
@@ -517,59 +511,61 @@
             "MANA_COST"
           ],
           "rank": 3,
-          "subRole": "Team Buff"
-        }
-      ],
-      "legendarySynergy": [
-        "APTITUDE"
-      ]
-    },
-    "30432": {
-      "name": "Scale Charm",
-      "hero": "Dragon Knight",
-      "weaponTier": "A",
-      "weaponTierByProfile": {
-        "ultimate_dps": "B",
-        "ultimate_tank": "S",
-        "leveling": "A"
-      },
-      "combos": [
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "INCREASE_COLLISION"
-          ],
-          "rank": 1,
-          "subRole": "Team Def"
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "MANA_COST"
-          ],
-          "rank": 2,
-          "subRole": "Spam Def"
-        },
-        {
-          "mods": [
-            "INCREASE_COLLISION",
-            "MANA_COST"
-          ],
-          "rank": 3,
-          "subRole": "Team Def"
+          "subRole": "Atk Buff"
         }
       ],
       "legendarySynergy": [
         "APTITUDE",
-        "BARRIER"
+        "BUSTER_GENERATOR"
       ]
     },
-    "30433": {
-      "name": "Skull Charm",
+    "30432": {
+      "name": "Defense Charm (Scale / Shield)",
       "hero": "Dragon Knight",
       "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
+        "ultimate_dps": "A",
+        "ultimate_tank": "S",
+        "leveling": "S"
+      },
+      "combos": [
+        {
+          "mods": [
+            "COOLDOWN_REDUC",
+            "INCREASE_COLLISION"
+          ],
+          "rank": 1,
+          "subRole": "I-Frame/Def Buff"
+        },
+        {
+          "mods": [
+            "COOLDOWN_REDUC",
+            "MANA_COST"
+          ],
+          "rank": 2,
+          "subRole": "Spam I-Frame"
+        },
+        {
+          "mods": [
+            "INCREASE_COLLISION",
+            "MANA_COST"
+          ],
+          "rank": 3,
+          "subRole": "Def Buff"
+        }
+      ],
+      "legendarySynergy": [
+        "APTITUDE",
+        "BARRIER",
+        "STAMINA"
+      ]
+    },
+    "30433": {
+      "name": "Fury Charm (Skull / Crimson)",
+      "hero": "Dragon Knight",
+      "weaponTier": "A",
+      "weaponTierByProfile": {
+        "ultimate_dps": "A",
         "ultimate_tank": "A",
         "leveling": "A"
       },
@@ -580,7 +576,7 @@
             "INCREASE_COLLISION"
           ],
           "rank": 1,
-          "subRole": "Fury Buff"
+          "subRole": "Spd Buff"
         },
         {
           "mods": [
@@ -596,12 +592,11 @@
             "MANA_COST"
           ],
           "rank": 3,
-          "subRole": "Fury Buff"
+          "subRole": "Spd Buff"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "BUSTER_GENERATOR"
+        "APTITUDE"
       ]
     },
     "30434": {
@@ -644,13 +639,13 @@
       ]
     },
     "30435": {
-      "name": "Horn Charm (Horn of Draco Rex)",
+      "name": "Call / Horn Charm",
       "hero": "Dragon Knight",
-      "weaponTier": "A",
+      "weaponTier": "C",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "A",
-        "leveling": "A"
+        "ultimate_dps": "C",
+        "ultimate_tank": "C",
+        "leveling": "B"
       },
       "combos": [
         {
@@ -659,7 +654,7 @@
             "INCREASE_COLLISION"
           ],
           "rank": 1,
-          "subRole": "AoE DPS"
+          "subRole": "AoE/Summon"
         },
         {
           "mods": [
@@ -667,7 +662,7 @@
             "MANA_COST"
           ],
           "rank": 2,
-          "subRole": "Spam DPS"
+          "subRole": "Spam"
         },
         {
           "mods": [
@@ -679,17 +674,16 @@
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "BUSTER_GENERATOR"
+        "APTITUDE"
       ]
     },
     "11001": {
       "name": "Hand Axe (Tabarzin)",
       "hero": "Berserker",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "B",
+        "ultimate_dps": "B",
+        "ultimate_tank": "C",
         "leveling": "A"
       },
       "combos": [
@@ -699,20 +693,7 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold Burst",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "CRIT_CHANCE"
-          ],
-          "rank": 1,
-          "subRole": "Normal Atk"
+          "subRole": "Hold Burst"
         },
         {
           "mods": [
@@ -724,19 +705,19 @@
         },
         {
           "mods": [
+            "ATKSPD",
+            "CRIT_CHANCE"
+          ],
+          "rank": 2,
+          "subRole": "Normal Atk"
+        },
+        {
+          "mods": [
             "DAMAGE",
             "CRIT_CHANCE"
           ],
           "rank": 3,
           "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "CRIT_CHANCE",
-            "CRIT_DAMAGE"
-          ],
-          "rank": 4,
-          "subRole": "Crit DPS"
         }
       ],
       "legendarySynergy": [
@@ -768,10 +749,18 @@
         },
         {
           "mods": [
+            "CHARGE_DAMAGE",
+            "MANA_COST"
+          ],
+          "rank": 2,
+          "subRole": "Hold Burst"
+        },
+        {
+          "mods": [
             "ATKSPD",
             "CRIT_CHANCE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Normal Atk"
         },
         {
@@ -788,33 +777,7 @@
             "DAMAGE"
           ],
           "rank": 3,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 3,
-            "leveling": 1
-          }
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "ATKSPD"
-          ],
-          "rank": 4,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "MANA_COST"
-          ],
-          "rank": 2,
-          "subRole": "Hold Burst"
+          "subRole": "Hold DPS"
         }
       ],
       "legendarySynergy": [
@@ -824,9 +787,9 @@
     "11003": {
       "name": "Monster Axe (War Scythe)",
       "hero": "Berserker",
-      "weaponTier": "S",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
+        "ultimate_dps": "A",
         "ultimate_tank": "A",
         "leveling": "S"
       },
@@ -837,25 +800,15 @@
             "ATKSPD"
           ],
           "rank": 1,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 2,
-            "leveling": 1
-          }
+          "subRole": "Dash Fissure"
         },
         {
           "mods": [
             "MANA_COST",
             "DAMAGE"
           ],
-          "rank": 2,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 3,
-            "leveling": 1
-          }
+          "rank": 1,
+          "subRole": "Dash Fissure"
         },
         {
           "mods": [
@@ -888,17 +841,17 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "11501": {
       "name": "Heavy Hammer (Robert's Hammer)",
       "hero": "Berserker",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
-        "ultimate_tank": "S",
+        "ultimate_dps": "C",
+        "ultimate_tank": "B",
         "leveling": "B"
       },
       "combos": [
@@ -908,12 +861,7 @@
             "MANA_COST"
           ],
           "rank": 1,
-          "subRole": "Spam CC",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 1,
-            "leveling": 1
-          }
+          "subRole": "Spam CC"
         },
         {
           "mods": [
@@ -921,12 +869,7 @@
             "STUN"
           ],
           "rank": 2,
-          "subRole": "Stunlock CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
+          "subRole": "Stunlock CC"
         },
         {
           "mods": [
@@ -934,49 +877,21 @@
             "STUN"
           ],
           "rank": 3,
-          "subRole": "Stunlock CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 2,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 4,
-          "subRole": "DPS/CC"
-        },
-        {
-          "mods": [
-            "INCREASE_COLLISION",
-            "STUN"
-          ],
-          "rank": 3,
-          "subRole": "AoE CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 2,
-            "leveling": 3
-          }
+          "subRole": "Stunlock CC"
         }
       ],
       "legendarySynergy": [
-        "BARRIER",
-        "STAMINA",
-        "ACCELERATION"
+        "BARRIER"
       ]
     },
     "11502": {
       "name": "Heavier Hammer (Odin's Fist)",
       "hero": "Berserker",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "B"
+        "leveling": "A"
       },
       "combos": [
         {
@@ -985,7 +900,7 @@
             "MANA_COST"
           ],
           "rank": 1,
-          "subRole": "Spam CC",
+          "subRole": "360 AoE CC",
           "rankByProfile": {
             "ultimate_dps": 2,
             "ultimate_tank": 1,
@@ -1010,11 +925,11 @@
             "MANA_COST",
             "STUN"
           ],
-          "rank": 3,
+          "rank": 2,
           "subRole": "Stunlock CC",
           "rankByProfile": {
             "ultimate_dps": 3,
-            "ultimate_tank": 2,
+            "ultimate_tank": 1,
             "leveling": 2
           }
         },
@@ -1023,8 +938,13 @@
             "DAMAGE",
             "COOLDOWN_REDUC"
           ],
-          "rank": 4,
-          "subRole": "DPS/CC"
+          "rank": 3,
+          "subRole": "AoE DPS",
+          "rankByProfile": {
+            "ultimate_dps": 1,
+            "ultimate_tank": 3,
+            "leveling": 2
+          }
         },
         {
           "mods": [
@@ -1032,7 +952,7 @@
             "STUN"
           ],
           "rank": 3,
-          "subRole": "AoE CC",
+          "subRole": "360 AoE CC",
           "rankByProfile": {
             "ultimate_dps": 4,
             "ultimate_tank": 2,
@@ -1042,17 +962,18 @@
       ],
       "legendarySynergy": [
         "BARRIER",
-        "STAMINA",
-        "ACCELERATION"
+        "COVER",
+        "COMPREHENSION",
+        "STAMINA"
       ]
     },
     "11503": {
       "name": "War Mallet (Stardestroyer)",
       "hero": "Berserker",
-      "weaponTier": "S",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "S",
+        "ultimate_dps": "B",
+        "ultimate_tank": "B",
         "leveling": "A"
       },
       "combos": [
@@ -1062,12 +983,7 @@
             "MANA_COST"
           ],
           "rank": 1,
-          "subRole": "Burst DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 1
-          }
+          "subRole": "Burst DPS"
         },
         {
           "mods": [
@@ -1075,12 +991,7 @@
             "DAMAGE"
           ],
           "rank": 2,
-          "subRole": "Burst DPS",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "Burst DPS"
         },
         {
           "mods": [
@@ -1088,12 +999,7 @@
             "MANA_COST"
           ],
           "rank": 3,
-          "subRole": "Spam",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 1
-          }
+          "subRole": "Spam"
         },
         {
           "mods": [
@@ -1101,29 +1007,15 @@
             "MANA_COST"
           ],
           "rank": 4,
-          "subRole": "Stunlock CC",
+          "subRole": "CC",
           "rankByProfile": {
             "ultimate_dps": 4,
             "ultimate_tank": 1,
             "leveling": 3
           }
-        },
-        {
-          "mods": [
-            "STUN",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 5,
-          "subRole": "Stunlock CC",
-          "rankByProfile": {
-            "ultimate_dps": 5,
-            "ultimate_tank": 2,
-            "leveling": 4
-          }
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
         "BARRIER"
       ]
     },
@@ -1134,7 +1026,7 @@
       "weaponTierByProfile": {
         "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -1143,10 +1035,23 @@
             "MANA_COST"
           ],
           "rank": 1,
-          "subRole": "Burst DPS",
+          "subRole": "Boss Fissure",
           "rankByProfile": {
             "ultimate_dps": 1,
-            "ultimate_tank": 3,
+            "ultimate_tank": 2,
+            "leveling": 1
+          }
+        },
+        {
+          "mods": [
+            "COOLDOWN_REDUC",
+            "MANA_COST"
+          ],
+          "rank": 2,
+          "subRole": "Spam CC",
+          "rankByProfile": {
+            "ultimate_dps": 2,
+            "ultimate_tank": 1,
             "leveling": 1
           }
         },
@@ -1165,23 +1070,10 @@
         },
         {
           "mods": [
-            "COOLDOWN_REDUC",
-            "MANA_COST"
-          ],
-          "rank": 3,
-          "subRole": "Spam",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 1
-          }
-        },
-        {
-          "mods": [
             "STUN",
             "MANA_COST"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "Stunlock CC",
           "rankByProfile": {
             "ultimate_dps": 4,
@@ -1194,28 +1086,38 @@
             "STUN",
             "COOLDOWN_REDUC"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "Stunlock CC",
           "rankByProfile": {
             "ultimate_dps": 5,
-            "ultimate_tank": 2,
+            "ultimate_tank": 1,
             "leveling": 4
           }
+        },
+        {
+          "mods": [
+            "INCREASE_COLLISION",
+            "MANA_COST"
+          ],
+          "rank": 3,
+          "subRole": "AoE Fissure"
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "BARRIER"
+        "BARRIER",
+        "COVER",
+        "COMPREHENSION",
+        "BUSTER_GENERATOR"
       ]
     },
     "12501": {
       "name": "Light Katana (Kusanagi)",
       "hero": "Ghost Samurai",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "A",
-        "leveling": "A"
+        "ultimate_dps": "S",
+        "ultimate_tank": "S",
+        "leveling": "S"
       },
       "combos": [
         {
@@ -1224,14 +1126,22 @@
             "ATKSPD"
           ],
           "rank": 1,
-          "subRole": "Hybrid"
+          "subRole": "Dash Mobility"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Dash DPS"
         },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Hold Burst"
         },
         {
@@ -1239,38 +1149,17 @@
             "MANA_COST",
             "CRIPPLE"
           ],
-          "rank": 2,
+          "rank": 3,
           "subRole": "CC",
           "rankByProfile": {
-            "ultimate_dps": 3,
+            "ultimate_dps": 4,
             "ultimate_tank": 1,
             "leveling": 2
           }
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "Normal Atk"
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
+        "APTITUDE",
         "ACCELERATION"
       ]
     },
@@ -1287,28 +1176,18 @@
         {
           "mods": [
             "MANA_COST",
-            "CRIPPLE"
+            "INCREASE_COLLISION"
           ],
           "rank": 1,
-          "subRole": "Hybrid CC",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 1,
-            "leveling": 1
-          }
+          "subRole": "UR 360 Meta"
         },
         {
           "mods": [
             "MANA_COST",
             "DAMAGE"
           ],
-          "rank": 2,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 1
-          }
+          "rank": 1,
+          "subRole": "UR 360 Meta"
         },
         {
           "mods": [
@@ -1316,10 +1195,34 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold Burst",
+          "subRole": "Burst Slash"
+        },
+        {
+          "mods": [
+            "BURNING",
+            "INCREASE_COLLISION"
+          ],
+          "rank": 2,
+          "subRole": "UR Burn AoE"
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "INCREASE_COLLISION"
+          ],
+          "rank": 2,
+          "subRole": "UR AoE"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "CRIPPLE"
+          ],
+          "rank": 2,
+          "subRole": "Hybrid CC",
           "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
             "leveling": 2
           }
         },
@@ -1334,30 +1237,9 @@
         {
           "mods": [
             "MANA_COST",
-            "CRIT_CHANCE"
-          ],
-          "rank": 4,
-          "subRole": "DPS"
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "INCREASE_COLLISION"
-          ],
-          "rank": 4,
-          "subRole": "Mobbing",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 2,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "MANA_COST",
             "ATKSPD"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "Hybrid"
         }
       ],
@@ -1367,129 +1249,8 @@
       ]
     },
     "12503": {
-      "name": "Heavy Katana (Shichiseiken)",
+      "name": "Heavy Katana (Shichiseiken - pre-1.2)",
       "hero": "Ghost Samurai",
-      "weaponTier": "S",
-      "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "B",
-        "leveling": "S"
-      },
-      "combos": [
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "DAMAGE"
-          ],
-          "rank": 2,
-          "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "CRIPPLE"
-          ],
-          "rank": 3,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 1,
-            "leveling": 3
-          }
-        }
-      ],
-      "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
-      ]
-    },
-    "16001": {
-      "name": "Short Bow (Onyx Bow)",
-      "hero": "Ranger",
-      "weaponTier": "A",
-      "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "B",
-        "leveling": "A"
-      },
-      "combos": [
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "SCALING"
-          ],
-          "rank": 2,
-          "subRole": "Scaling DPS"
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "ATKSPD"
-          ],
-          "rank": 2,
-          "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "CRIT_CHANCE",
-            "CRIT_DAMAGE"
-          ],
-          "rank": 4,
-          "subRole": "Crit DPS"
-        }
-      ],
-      "legendarySynergy": [
-        "BUSTER_GENERATOR"
-      ]
-    },
-    "16002": {
-      "name": "Regular Bow (True Shot)",
-      "hero": "Ranger",
       "weaponTier": "B",
       "weaponTierByProfile": {
         "ultimate_dps": "B",
@@ -1499,12 +1260,121 @@
       "combos": [
         {
           "mods": [
-            "MANA_COST",
+            "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
+          "subRole": "Hold Burst"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
           "subRole": "Hold DPS"
         },
+        {
+          "mods": [
+            "ATKSPD",
+            "DAMAGE"
+          ],
+          "rank": 3,
+          "subRole": "Normal Atk"
+        }
+      ],
+      "legendarySynergy": [
+        "APTITUDE",
+        "BUSTER_GENERATOR"
+      ]
+    },
+    "16001": {
+      "name": "Short Bow (Onyx Bow)",
+      "hero": "Ranger",
+      "weaponTier": "S",
+      "weaponTierByProfile": {
+        "ultimate_dps": "S",
+        "ultimate_tank": "C",
+        "leveling": "A"
+      },
+      "combos": [
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "Boss Melt (+5 Proj)",
+          "rankByProfile": {
+            "ultimate_dps": 1,
+            "ultimate_tank": 3,
+            "leveling": 1
+          }
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "Boss Melt (+5 Proj)"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "SCALING"
+          ],
+          "rank": 2,
+          "subRole": "Spam Barrage"
+        },
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Hold Burst"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 3,
+          "subRole": "Hold DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "ATKSPD"
+          ],
+          "rank": 3,
+          "subRole": "Hold DPS"
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "DAMAGE"
+          ],
+          "rank": 4,
+          "subRole": "Normal Atk"
+        }
+      ],
+      "legendarySynergy": [
+        "APTITUDE",
+        "BUSTER_GENERATOR"
+      ]
+    },
+    "16002": {
+      "name": "Regular Bow (True Shot)",
+      "hero": "Ranger",
+      "weaponTier": "C",
+      "weaponTierByProfile": {
+        "ultimate_dps": "C",
+        "ultimate_tank": "C",
+        "leveling": "B"
+      },
+      "combos": [
         {
           "mods": [
             "CHARGE_DAMAGE",
@@ -1516,9 +1386,17 @@
         {
           "mods": [
             "MANA_COST",
-            "ATKSPD"
+            "DAMAGE"
           ],
           "rank": 2,
+          "subRole": "Hold DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "ATKSPD"
+          ],
+          "rank": 3,
           "subRole": "Hold DPS"
         },
         {
@@ -1526,7 +1404,7 @@
             "ATKSPD",
             "DAMAGE"
           ],
-          "rank": 3,
+          "rank": 4,
           "subRole": "Normal Atk"
         }
       ],
@@ -1546,6 +1424,32 @@
       "combos": [
         {
           "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Boss/Bats",
+          "rankByProfile": {
+            "ultimate_dps": 1,
+            "ultimate_tank": 4,
+            "leveling": 2
+          }
+        },
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "PIERCE"
+          ],
+          "rank": 1,
+          "subRole": "Hold AoE",
+          "rankByProfile": {
+            "ultimate_dps": 1,
+            "ultimate_tank": 3,
+            "leveling": 1
+          }
+        },
+        {
+          "mods": [
             "PIERCE",
             "ATKSPD"
           ],
@@ -1562,32 +1466,6 @@
         },
         {
           "mods": [
-            "CHARGE_DAMAGE",
-            "PIERCE"
-          ],
-          "rank": 1,
-          "subRole": "Hold AoE",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Boss 1v1",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 4,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
             "PIERCE",
             "POISON"
           ],
@@ -1599,29 +1477,16 @@
             "PIERCE",
             "MANA_COST"
           ],
-          "rank": 4,
-          "subRole": "Hold AoE",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "rank": 3,
+          "subRole": "Hold AoE"
         },
         {
           "mods": [
             "ATKSPD",
             "DAMAGE"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "MANA_COST"
-          ],
-          "rank": 5,
-          "subRole": "Hold Atk"
         }
       ],
       "legendarySynergy": [
@@ -1632,9 +1497,9 @@
     "16501": {
       "name": "Repeater Crossbows (The Needler)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "B",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -1646,14 +1511,6 @@
           ],
           "rank": 1,
           "subRole": "Boss 1v1"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst"
         },
         {
           "mods": [
@@ -1687,9 +1544,9 @@
     "16502": {
       "name": "Dual Crossbows (Blitz Crossbows)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "B",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -1701,14 +1558,6 @@
           ],
           "rank": 1,
           "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst"
         },
         {
           "mods": [
@@ -1753,10 +1602,10 @@
         {
           "mods": [
             "PIERCE",
-            "DAMAGE"
+            "POISON"
           ],
           "rank": 1,
-          "subRole": "Mobbing"
+          "subRole": "UR Main DPS"
         },
         {
           "mods": [
@@ -1764,12 +1613,7 @@
             "PIERCE"
           ],
           "rank": 1,
-          "subRole": "Hold AoE",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "Hold AoE"
         },
         {
           "mods": [
@@ -1777,12 +1621,23 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Boss 1v1",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 4,
-            "leveling": 2
-          }
+          "subRole": "Boss 1v1"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "BURNING"
+          ],
+          "rank": 2,
+          "subRole": "Jungle DPS"
         },
         {
           "mods": [
@@ -1794,18 +1649,10 @@
         },
         {
           "mods": [
-            "PIERCE",
-            "POISON"
-          ],
-          "rank": 3,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
             "DAMAGE",
             "ATKSPD"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "Boss 1v1"
         }
       ],
@@ -1932,19 +1779,11 @@
       "combos": [
         {
           "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
             "CHARGE_DAMAGE",
-            "DAMAGE"
+            "SCALING"
           ],
           "rank": 1,
-          "subRole": "Hold Burst"
+          "subRole": "Meta Burst (+5 Proj)"
         },
         {
           "mods": [
@@ -1952,63 +1791,79 @@
             "SCALING"
           ],
           "rank": 1,
-          "subRole": "Scaling DPS"
+          "subRole": "Meta Burst (+5 Proj)"
         },
-        {
-          "mods": [
-            "PIERCE",
-            "DAMAGE"
-          ],
-          "rank": 2,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "PIERCE",
-            "ATKSPD"
-          ],
-          "rank": 3,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "DAMAGE"
-          ],
-          "rank": 4,
-          "subRole": "Boss 1v1"
-        }
-      ],
-      "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
-      ]
-    },
-    "18503": {
-      "name": "Nova Staff (Polaris Staff)",
-      "hero": "Sorcerer",
-      "weaponTier": "S",
-      "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "B",
-        "leveling": "S"
-      },
-      "combos": [
         {
           "mods": [
             "MANA_COST",
-            "DAMAGE"
+            "SCALING"
           ],
-          "rank": 1,
-          "subRole": "Hold DPS"
+          "rank": 2,
+          "subRole": "Spam AoE"
         },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Hold Burst"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Hold DPS"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "DAMAGE"
+          ],
+          "rank": 3,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "ATKSPD"
+          ],
+          "rank": 4,
+          "subRole": "Mobbing"
+        }
+      ],
+      "legendarySynergy": [
+        "APTITUDE",
+        "BUSTER_GENERATOR"
+      ]
+    },
+    "18503": {
+      "name": "Nova Staff (Polaris Staff)",
+      "hero": "Sorcerer",
+      "weaponTier": "A",
+      "weaponTierByProfile": {
+        "ultimate_dps": "A",
+        "ultimate_tank": "B",
+        "leveling": "S"
+      },
+      "combos": [
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "360 Burst"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Hold DPS"
         },
         {
           "mods": [
@@ -2020,18 +1875,10 @@
         },
         {
           "mods": [
-            "MANA_COST",
-            "CRIT_CHANCE"
-          ],
-          "rank": 3,
-          "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
             "ATKSPD",
             "DAMAGE"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "Normal Atk"
         },
         {
@@ -2039,13 +1886,13 @@
             "DAMAGE",
             "PIERCE"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "Mobbing"
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "19501": {
@@ -2058,40 +1905,6 @@
         "leveling": "A"
       },
       "combos": [
-        {
-          "mods": [
-            "MANA_COST",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 1,
-          "subRole": "Spam"
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "SHOCKING"
-          ],
-          "rank": 2,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
@@ -2108,18 +1921,44 @@
         {
           "mods": [
             "MANA_COST",
+            "COOLDOWN_REDUC"
+          ],
+          "rank": 1,
+          "subRole": "Spam",
+          "rankByProfile": {
+            "ultimate_dps": 2,
+            "ultimate_tank": 1,
+            "leveling": 1
+          }
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "SHOCKING"
+          ],
+          "rank": 3,
+          "subRole": "CC",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 2
+          }
+        },
+        {
+          "mods": [
+            "MANA_COST",
             "CHAIN"
           ],
           "rank": 4,
           "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "DAMAGE"
-          ],
-          "rank": 5,
-          "subRole": "DPS"
         }
       ],
       "legendarySynergy": [
@@ -2130,11 +1969,11 @@
     "19502": {
       "name": "Shockwave Book (Electrodynamic Textbook)",
       "hero": "Sorcerer",
-      "weaponTier": "S",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "S"
+        "leveling": "A"
       },
       "combos": [
         {
@@ -2174,7 +2013,7 @@
             "PIERCE",
             "SHOCKING"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "CC",
           "rankByProfile": {
             "ultimate_dps": 5,
@@ -2191,33 +2030,28 @@
     "19503": {
       "name": "Thunderstorm Book (Nikola Tesla)",
       "hero": "Sorcerer",
-      "weaponTier": "S",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "A",
-        "leveling": "S"
+        "ultimate_dps": "B",
+        "ultimate_tank": "B",
+        "leveling": "A"
       },
       "combos": [
-        {
-          "mods": [
-            "MANA_COST",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 1,
-          "subRole": "Spam AoE"
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Burst DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "Burst DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "COOLDOWN_REDUC"
+          ],
+          "rank": 2,
+          "subRole": "Spam AoE"
         },
         {
           "mods": [
@@ -2239,19 +2073,10 @@
             "ultimate_tank": 1,
             "leveling": 3
           }
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "DPS"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "BUSTER_GENERATOR"
+        "APTITUDE"
       ]
     },
     "15001": {
@@ -2260,7 +2085,7 @@
       "weaponTier": "S",
       "weaponTierByProfile": {
         "ultimate_dps": "S",
-        "ultimate_tank": "B",
+        "ultimate_tank": "S",
         "leveling": "S"
       },
       "combos": [
@@ -2270,7 +2095,7 @@
             "ATKSPD"
           ],
           "rank": 1,
-          "subRole": "Hold DPS"
+          "subRole": "Fast Flinch/Food"
         },
         {
           "mods": [
@@ -2281,8 +2106,21 @@
           "subRole": "Hold Burst",
           "rankByProfile": {
             "ultimate_dps": 1,
-            "ultimate_tank": 3,
+            "ultimate_tank": 4,
             "leveling": 2
+          }
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "SPAWN_FOOD_ON_HIT"
+          ],
+          "rank": 2,
+          "subRole": "Food Utility",
+          "rankByProfile": {
+            "ultimate_dps": 4,
+            "ultimate_tank": 1,
+            "leveling": 1
           }
         },
         {
@@ -2292,6 +2130,14 @@
           ],
           "rank": 2,
           "subRole": "Hold DPS"
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Normal Atk"
         },
         {
           "mods": [
@@ -2300,39 +2146,31 @@
           ],
           "rank": 3,
           "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "BURNING",
-            "POISON"
-          ],
-          "rank": 4,
-          "subRole": "DoT DPS"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "Normal Atk"
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "15002": {
       "name": "Meat Cleaver (The Eviscerator)",
       "hero": "Battle Chef",
-      "weaponTier": "S",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "B",
-        "leveling": "S"
+        "ultimate_dps": "B",
+        "ultimate_tank": "C",
+        "leveling": "A"
       },
       "combos": [
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Hold Burst"
+        },
         {
           "mods": [
             "MANA_COST",
@@ -2340,19 +2178,6 @@
           ],
           "rank": 1,
           "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
         },
         {
           "mods": [
@@ -2364,22 +2189,6 @@
         },
         {
           "mods": [
-            "BURNING",
-            "ATKSPD"
-          ],
-          "rank": 3,
-          "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "BURNING",
-            "DAMAGE"
-          ],
-          "rank": 4,
-          "subRole": "DPS"
-        },
-        {
-          "mods": [
             "ATKSPD",
             "DAMAGE"
           ],
@@ -2388,28 +2197,19 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
         "APTITUDE"
       ]
     },
     "15003": {
       "name": "Bacon Beater (Porky's Revenge)",
       "hero": "Battle Chef",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "B",
+        "ultimate_dps": "B",
+        "ultimate_tank": "C",
         "leveling": "A"
       },
       "combos": [
-        {
-          "mods": [
-            "ATKSPD",
-            "MANA_COST"
-          ],
-          "rank": 1,
-          "subRole": "Hold DPS"
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
@@ -2417,6 +2217,14 @@
           ],
           "rank": 1,
           "subRole": "Hold Burst"
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "MANA_COST"
+          ],
+          "rank": 1,
+          "subRole": "Hold DPS"
         },
         {
           "mods": [
@@ -2433,14 +2241,6 @@
           ],
           "rank": 3,
           "subRole": "Normal Atk"
-        },
-        {
-          "mods": [
-            "ATKSPD",
-            "POISON"
-          ],
-          "rank": 4,
-          "subRole": "Normal Atk"
         }
       ],
       "legendarySynergy": [
@@ -2450,9 +2250,9 @@
     "30001": {
       "name": "Meteor Orb (Apophis)",
       "hero": "Pyromancer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "B",
         "leveling": "B"
       },
@@ -2475,10 +2275,10 @@
             "DAMAGE",
             "MANA_COST"
           ],
-          "rank": 2,
+          "rank": 1,
           "subRole": "Burst DPS",
           "rankByProfile": {
-            "ultimate_dps": 2,
+            "ultimate_dps": 1,
             "ultimate_tank": 3,
             "leveling": 1
           }
@@ -2499,6 +2299,14 @@
         {
           "mods": [
             "COOLDOWN_REDUC",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Burst DPS"
+        },
+        {
+          "mods": [
+            "COOLDOWN_REDUC",
             "MANA_COST"
           ],
           "rank": 3,
@@ -2515,20 +2323,7 @@
             "MANA_COST"
           ],
           "rank": 3,
-          "subRole": "Burn DPS",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 4,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "Burst DPS"
+          "subRole": "Burn DPS"
         },
         {
           "mods": [
@@ -2558,8 +2353,8 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "30101": {
@@ -3540,11 +3335,11 @@
     "15501": {
       "name": "Food Cooking Pot (Master Chef Pot)",
       "hero": "Battle Chef",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -3553,7 +3348,7 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Buff/Heal"
+          "subRole": "Core Heal"
         }
       ],
       "legendarySynergy": [
@@ -3566,9 +3361,9 @@
       "hero": "Battle Chef",
       "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -3577,20 +3372,21 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Team Buff"
+          "subRole": "Core Team Buff"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "STAMINA"
       ]
     },
     "15503": {
       "name": "Poison Cooking Pot",
       "hero": "Battle Chef",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "S",
+        "ultimate_dps": "B",
+        "ultimate_tank": "A",
         "leveling": "A"
       },
       "combos": [
@@ -3615,37 +3411,28 @@
             "STUN",
             "DAMAGE"
           ],
-          "rank": 3,
+          "rank": 2,
           "subRole": "CC/DPS"
         },
         {
           "mods": [
-            "SHOCKING",
-            "DAMAGE"
+            "MANA_COST",
+            "COOLDOWN_REDUC"
           ],
-          "rank": 4,
-          "subRole": "CC/DPS"
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "MANA_COST"
-          ],
-          "rank": 3,
-          "subRole": "DPS"
+          "rank": 2,
+          "subRole": "Spam Trap"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "BUSTER_GENERATOR"
+        "APTITUDE"
       ]
     },
     "17501": {
       "name": "Garlic (Nasal Buster Garlic)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
         "leveling": "A"
       },
@@ -3660,6 +3447,19 @@
         },
         {
           "mods": [
+            "ROOT",
+            "CHILLING"
+          ],
+          "rank": 1,
+          "subRole": "Double CC",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 2
+          }
+        },
+        {
+          "mods": [
             "MANA_COST",
             "CHILLING"
           ],
@@ -3671,21 +3471,8 @@
             "MANA_COST",
             "ROOT"
           ],
-          "rank": 3,
+          "rank": 2,
           "subRole": "CC"
-        },
-        {
-          "mods": [
-            "ROOT",
-            "CHILLING"
-          ],
-          "rank": 4,
-          "subRole": "Double CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 1,
-            "leveling": 3
-          }
         },
         {
           "mods": [
@@ -3756,20 +3543,36 @@
     "17503": {
       "name": "Firebombs (Napalm Mines)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
+        {
+          "mods": [
+            "ROOT",
+            "POISON"
+          ],
+          "rank": 1,
+          "subRole": "UR Napalm Meta"
+        },
         {
           "mods": [
             "MANA_COST",
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Spam"
+          "subRole": "Spam Traps"
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "ROOT"
+          ],
+          "rank": 2,
+          "subRole": "CC/Burst"
         },
         {
           "mods": [
@@ -3777,77 +3580,47 @@
             "ROOT"
           ],
           "rank": 2,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "ROOT",
-            "POISON"
-          ],
-          "rank": 3,
-          "subRole": "CC/DoT"
-        },
-        {
-          "mods": [
-            "ROOT",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 4,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 1,
-            "leveling": 3
-          }
+          "subRole": "CC"
         },
         {
           "mods": [
             "DAMAGE",
             "MANA_COST"
           ],
+          "rank": 2,
+          "subRole": "DPS"
+        },
+        {
+          "mods": [
+            "ROOT",
+            "COOLDOWN_REDUC"
+          ],
           "rank": 3,
-          "subRole": "DPS",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 4,
-            "leveling": 2
-          }
+          "subRole": "CC"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "22001": {
       "name": "Giant Rocks (Rogue Planet)",
       "hero": "Berserker",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "B",
         "leveling": "B"
       },
       "combos": [
         {
           "mods": [
-            "COOLDOWN_REDUC",
-            "MANA_COST"
-          ],
-          "rank": 1,
-          "subRole": "Spam"
-        },
-        {
-          "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Burst DPS",
+          "subRole": "Boss Burst",
           "rankByProfile": {
             "ultimate_dps": 1,
             "ultimate_tank": 3,
@@ -3856,11 +3629,27 @@
         },
         {
           "mods": [
+            "CHARGE_DAMAGE",
+            "MANA_COST"
+          ],
+          "rank": 2,
+          "subRole": "Boss Burst"
+        },
+        {
+          "mods": [
+            "COOLDOWN_REDUC",
+            "MANA_COST"
+          ],
+          "rank": 2,
+          "subRole": "Spam"
+        },
+        {
+          "mods": [
             "MANA_COST",
             "DAMAGE"
           ],
           "rank": 2,
-          "subRole": "DPS"
+          "subRole": "Burst DPS"
         },
         {
           "mods": [
@@ -3877,7 +3666,8 @@
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "22002": {
@@ -3885,11 +3675,24 @@
       "hero": "Berserker",
       "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
         "leveling": "A"
       },
       "combos": [
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Spin Burst",
+          "rankByProfile": {
+            "ultimate_dps": 1,
+            "ultimate_tank": 4,
+            "leveling": 2
+          }
+        },
         {
           "mods": [
             "CHILLING",
@@ -3926,45 +3729,6 @@
           "rankByProfile": {
             "ultimate_dps": 4,
             "ultimate_tank": 2,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "CHILLING"
-          ],
-          "rank": 4,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 2,
-            "leveling": 3
-          }
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "CRIPPLE"
-          ],
-          "rank": 5,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 5,
-            "ultimate_tank": 3,
-            "leveling": 4
-          }
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 4,
             "leveling": 2
           }
         },
@@ -4101,9 +3865,9 @@
     "24001": {
       "name": "Speed Scroll (Forbidden Speed Boost)",
       "hero": "Ranger / Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
         "leveling": "S"
       },
@@ -4114,7 +3878,7 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Mobility"
+          "subRole": "Party Rush"
         },
         {
           "mods": [
@@ -4139,13 +3903,13 @@
       ]
     },
     "24002": {
-      "name": "Snare Scroll (Forbidden Magic Snare)",
+      "name": "Mana Scroll (ex-Snare Scroll)",
       "hero": "Ranger / Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "C",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
-        "ultimate_tank": "S",
-        "leveling": "A"
+        "ultimate_dps": "C",
+        "ultimate_tank": "B",
+        "leveling": "C"
       },
       "combos": [
         {
@@ -4171,19 +3935,10 @@
           ],
           "rank": 3,
           "subRole": "CC"
-        },
-        {
-          "mods": [
-            "KNOCKBACK",
-            "ROOT"
-          ],
-          "rank": 4,
-          "subRole": "CC"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "COVER"
+        "APTITUDE"
       ]
     },
     "24003": {
@@ -4229,9 +3984,9 @@
     "27062": {
       "name": "Dual Crossbows (Blitz Crossbows)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "B",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -4243,14 +3998,6 @@
           ],
           "rank": 1,
           "subRole": "Hold DPS"
-        },
-        {
-          "mods": [
-            "CHARGE_DAMAGE",
-            "DAMAGE"
-          ],
-          "rank": 1,
-          "subRole": "Hold Burst"
         },
         {
           "mods": [
@@ -4285,20 +4032,36 @@
     "27063": {
       "name": "Firebombs (Napalm Mines)",
       "hero": "Vampire Hunter",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
+        {
+          "mods": [
+            "ROOT",
+            "POISON"
+          ],
+          "rank": 1,
+          "subRole": "UR Napalm Meta"
+        },
         {
           "mods": [
             "MANA_COST",
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Spam"
+          "subRole": "Spam Traps"
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "ROOT"
+          ],
+          "rank": 2,
+          "subRole": "CC/Burst"
         },
         {
           "mods": [
@@ -4306,50 +4069,28 @@
             "ROOT"
           ],
           "rank": 2,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "ROOT",
-            "POISON"
-          ],
-          "rank": 3,
-          "subRole": "CC/DoT"
-        },
-        {
-          "mods": [
-            "ROOT",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 4,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 4,
-            "ultimate_tank": 1,
-            "leveling": 3
-          }
+          "subRole": "CC"
         },
         {
           "mods": [
             "DAMAGE",
             "MANA_COST"
           ],
+          "rank": 2,
+          "subRole": "DPS"
+        },
+        {
+          "mods": [
+            "ROOT",
+            "COOLDOWN_REDUC"
+          ],
           "rank": 3,
-          "subRole": "DPS",
-          "rankByProfile": {
-            "ultimate_dps": 2,
-            "ultimate_tank": 4,
-            "leveling": 2
-          }
+          "subRole": "CC"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "BUSTER_GENERATOR"
       ]
     },
     "27064": {
@@ -4476,40 +4217,6 @@
       "combos": [
         {
           "mods": [
-            "MANA_COST",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 1,
-          "subRole": "Spam"
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "SHOCKING"
-          ],
-          "rank": 2,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 3,
-            "ultimate_tank": 1,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
-            "MANA_COST",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
-        },
-        {
-          "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
@@ -4524,18 +4231,44 @@
         {
           "mods": [
             "MANA_COST",
+            "COOLDOWN_REDUC"
+          ],
+          "rank": 1,
+          "subRole": "Spam",
+          "rankByProfile": {
+            "ultimate_dps": 2,
+            "ultimate_tank": 1,
+            "leveling": 1
+          }
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "SHOCKING"
+          ],
+          "rank": 3,
+          "subRole": "CC",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 2
+          }
+        },
+        {
+          "mods": [
+            "MANA_COST",
             "CHAIN"
           ],
           "rank": 4,
           "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "DAMAGE"
-          ],
-          "rank": 5,
-          "subRole": "DPS"
         }
       ],
       "legendarySynergy": [
@@ -4546,11 +4279,11 @@
     "27067": {
       "name": "Shockwave Book (Electrodynamic Textbook)",
       "hero": "Sorcerer",
-      "weaponTier": "S",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "S"
+        "leveling": "A"
       },
       "combos": [
         {
@@ -4590,7 +4323,7 @@
             "PIERCE",
             "SHOCKING"
           ],
-          "rank": 5,
+          "rank": 4,
           "subRole": "CC",
           "rankByProfile": {
             "ultimate_dps": 5,
@@ -4607,33 +4340,28 @@
     "27068": {
       "name": "Thunderstorm Book (Nikola Tesla)",
       "hero": "Sorcerer",
-      "weaponTier": "S",
+      "weaponTier": "B",
       "weaponTierByProfile": {
-        "ultimate_dps": "S",
-        "ultimate_tank": "A",
-        "leveling": "S"
+        "ultimate_dps": "B",
+        "ultimate_tank": "B",
+        "leveling": "A"
       },
       "combos": [
-        {
-          "mods": [
-            "MANA_COST",
-            "COOLDOWN_REDUC"
-          ],
-          "rank": 1,
-          "subRole": "Spam AoE"
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Burst DPS",
-          "rankByProfile": {
-            "ultimate_dps": 1,
-            "ultimate_tank": 3,
-            "leveling": 2
-          }
+          "subRole": "Burst DPS"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "COOLDOWN_REDUC"
+          ],
+          "rank": 2,
+          "subRole": "Spam AoE"
         },
         {
           "mods": [
@@ -4655,29 +4383,20 @@
             "ultimate_tank": 1,
             "leveling": 3
           }
-        },
-        {
-          "mods": [
-            "COOLDOWN_REDUC",
-            "DAMAGE"
-          ],
-          "rank": 3,
-          "subRole": "DPS"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE",
-        "BUSTER_GENERATOR"
+        "APTITUDE"
       ]
     },
     "27069": {
       "name": "Food Cooking Pot (Master Chef Pot)",
       "hero": "Battle Chef",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -4686,7 +4405,7 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Buff/Heal"
+          "subRole": "Core Heal"
         }
       ],
       "legendarySynergy": [
