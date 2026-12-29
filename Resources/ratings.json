@@ -43,7 +43,7 @@
         "tier": "A",
         "role": "Def Melee",
         "profiles": {
-          "ultimate_dps": "B",
+          "ultimate_dps": "A",
           "ultimate_tank": "S",
           "leveling": "B"
         }
@@ -52,7 +52,7 @@
         "tier": "A",
         "role": "Def Ranged",
         "profiles": {
-          "ultimate_dps": "B",
+          "ultimate_dps": "A",
           "ultimate_tank": "S",
           "leveling": "B"
         }
@@ -70,7 +70,7 @@
         "tier": "A",
         "role": "HP",
         "profiles": {
-          "ultimate_dps": "B",
+          "ultimate_dps": "A",
           "ultimate_tank": "S",
           "leveling": "A"
         }
@@ -787,10 +787,10 @@
     "11003": {
       "name": "Monster Axe (War Scythe)",
       "hero": "Berserker",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "A",
+        "ultimate_dps": "S",
+        "ultimate_tank": "S",
         "leveling": "S"
       },
       "combos": [
@@ -842,6 +842,7 @@
       ],
       "legendarySynergy": [
         "APTITUDE",
+        "BARRIER",
         "BUSTER_GENERATOR"
       ]
     },
@@ -1245,6 +1246,7 @@
       ],
       "legendarySynergy": [
         "APTITUDE",
+        "BARRIER",
         "BUSTER_GENERATOR"
       ]
     },
@@ -1544,9 +1546,9 @@
     "16502": {
       "name": "Dual Crossbows (Blitz Crossbows)",
       "hero": "Vampire Hunter",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -1557,7 +1559,15 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold DPS"
+          "subRole": "Minigun Hold"
+        },
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Minigun Burst"
         },
         {
           "mods": [
@@ -1565,7 +1575,7 @@
             "ATKSPD"
           ],
           "rank": 2,
-          "subRole": "Hold DPS"
+          "subRole": "Minigun Hold"
         },
         {
           "mods": [
@@ -1585,8 +1595,9 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "COVER",
+        "BUSTER_GENERATOR"
       ]
     },
     "16503": {
@@ -1710,36 +1721,20 @@
     "18501": {
       "name": "Arc Staff (Warlock Staff)",
       "hero": "Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "C",
-        "leveling": "A"
+        "ultimate_dps": "S",
+        "ultimate_tank": "A",
+        "leveling": "S"
       },
       "combos": [
-        {
-          "mods": [
-            "PIERCE",
-            "ATKSPD"
-          ],
-          "rank": 1,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "PIERCE",
-            "DAMAGE"
-          ],
-          "rank": 2,
-          "subRole": "Mobbing"
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Boss 1v1",
+          "subRole": "Fast Burst",
           "rankByProfile": {
             "ultimate_dps": 1,
             "ultimate_tank": 3,
@@ -1756,6 +1751,30 @@
         },
         {
           "mods": [
+            "PIERCE",
+            "MANA_COST"
+          ],
+          "rank": 1,
+          "subRole": "Spam AoE"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "ATKSPD"
+          ],
+          "rank": 2,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
             "ATKSPD",
             "DAMAGE"
           ],
@@ -1764,6 +1783,7 @@
         }
       ],
       "legendarySynergy": [
+        "APTITUDE",
         "BUSTER_GENERATOR"
       ]
     },
@@ -1969,11 +1989,11 @@
     "19502": {
       "name": "Shockwave Book (Electrodynamic Textbook)",
       "hero": "Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -1987,6 +2007,14 @@
         {
           "mods": [
             "MANA_COST",
+            "PIERCE"
+          ],
+          "rank": 1,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "MANA_COST",
             "DAMAGE"
           ],
           "rank": 2,
@@ -1994,18 +2022,10 @@
         },
         {
           "mods": [
-            "MANA_COST",
-            "PIERCE"
-          ],
-          "rank": 3,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
             "DAMAGE",
             "PIERCE"
           ],
-          "rank": 4,
+          "rank": 2,
           "subRole": "Mobbing"
         },
         {
@@ -2013,12 +2033,12 @@
             "PIERCE",
             "SHOCKING"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "CC",
           "rankByProfile": {
-            "ultimate_dps": 5,
+            "ultimate_dps": 4,
             "ultimate_tank": 1,
-            "leveling": 4
+            "leveling": 3
           }
         }
       ],
@@ -2203,9 +2223,9 @@
     "15003": {
       "name": "Bacon Beater (Porky's Revenge)",
       "hero": "Battle Chef",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -2231,6 +2251,14 @@
             "ATKSPD",
             "DAMAGE"
           ],
+          "rank": 1,
+          "subRole": "Normal Atk"
+        },
+        {
+          "mods": [
+            "ATKSPD",
+            "CRIT_CHANCE"
+          ],
           "rank": 2,
           "subRole": "Normal Atk"
         },
@@ -2244,7 +2272,8 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR"
+        "BUSTER_GENERATOR",
+        "APTITUDE"
       ]
     },
     "30001": {
@@ -2906,10 +2935,34 @@
       "combos": [
         {
           "mods": [
+            "CHARGE_DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "Hold Burst (+5 Proj)"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "Mobbing (+5 Proj)"
+        },
+        {
+          "mods": [
+            "DAMAGE",
+            "SCALING"
+          ],
+          "rank": 1,
+          "subRole": "DPS (+5 Proj)"
+        },
+        {
+          "mods": [
             "ATKSPD",
             "PIERCE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Mobbing"
         },
         {
@@ -2917,7 +2970,7 @@
             "DAMAGE",
             "PIERCE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Mobbing"
         },
         {
@@ -2925,7 +2978,7 @@
             "CHARGE_DAMAGE",
             "PIERCE"
           ],
-          "rank": 1,
+          "rank": 2,
           "subRole": "Hold AoE"
         },
         {
@@ -2933,16 +2986,8 @@
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
-          "rank": 2,
+          "rank": 3,
           "subRole": "Boss 1v1"
-        },
-        {
-          "mods": [
-            "DAMAGE",
-            "SCALING"
-          ],
-          "rank": 2,
-          "subRole": "DPS"
         },
         {
           "mods": [
@@ -2954,36 +2999,16 @@
         },
         {
           "mods": [
-            "BURNING",
-            "PIERCE"
-          ],
-          "rank": 4,
-          "subRole": "Burn AoE"
-        },
-        {
-          "mods": [
             "DAMAGE",
             "MANA_COST"
           ],
           "rank": 4,
           "subRole": "Hold Atk"
-        },
-        {
-          "mods": [
-            "KNOCKBACK",
-            "PIERCE"
-          ],
-          "rank": 5,
-          "subRole": "CC",
-          "rankByProfile": {
-            "ultimate_dps": 5,
-            "ultimate_tank": 2,
-            "leveling": 4
-          }
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR"
+        "BUSTER_GENERATOR",
+        "APTITUDE"
       ]
     },
     "10001": {
@@ -3491,9 +3516,9 @@
     "17502": {
       "name": "Mines (Monster Hotel)",
       "hero": "Vampire Hunter",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "A",
         "leveling": "B"
       },
@@ -3504,7 +3529,7 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Spam"
+          "subRole": "UR Trap Spam"
         },
         {
           "mods": [
@@ -3512,7 +3537,20 @@
             "DAMAGE"
           ],
           "rank": 2,
-          "subRole": "DPS"
+          "subRole": "Burst Trap"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "SHOCKING"
+          ],
+          "rank": 2,
+          "subRole": "CC Trap",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 3
+          }
         },
         {
           "mods": [
@@ -3520,7 +3558,7 @@
             "KNOCKBACK"
           ],
           "rank": 3,
-          "subRole": "CC",
+          "subRole": "CC Trap",
           "rankByProfile": {
             "ultimate_dps": 4,
             "ultimate_tank": 2,
@@ -3532,12 +3570,13 @@
             "MANA_COST",
             "BURNING"
           ],
-          "rank": 4,
-          "subRole": "DPS"
+          "rank": 3,
+          "subRole": "DPS Trap"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "COVER"
       ]
     },
     "17503": {
@@ -3946,9 +3985,9 @@
       "hero": "Ranger / Sorcerer",
       "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -3974,6 +4013,14 @@
           ],
           "rank": 3,
           "subRole": "Big Heal"
+        },
+        {
+          "mods": [
+            "INCREASE_COLLISION",
+            "COOLDOWN_REDUC"
+          ],
+          "rank": 3,
+          "subRole": "Team Heal"
         }
       ],
       "legendarySynergy": [
@@ -3984,9 +4031,9 @@
     "27062": {
       "name": "Dual Crossbows (Blitz Crossbows)",
       "hero": "Vampire Hunter",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "C",
         "leveling": "A"
       },
@@ -3997,7 +4044,15 @@
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Hold DPS"
+          "subRole": "Minigun Hold"
+        },
+        {
+          "mods": [
+            "CHARGE_DAMAGE",
+            "DAMAGE"
+          ],
+          "rank": 1,
+          "subRole": "Minigun Burst"
         },
         {
           "mods": [
@@ -4005,7 +4060,7 @@
             "ATKSPD"
           ],
           "rank": 2,
-          "subRole": "Hold DPS"
+          "subRole": "Minigun Hold"
         },
         {
           "mods": [
@@ -4025,8 +4080,9 @@
         }
       ],
       "legendarySynergy": [
-        "BUSTER_GENERATOR",
-        "APTITUDE"
+        "APTITUDE",
+        "COVER",
+        "BUSTER_GENERATOR"
       ]
     },
     "27063": {
@@ -4096,9 +4152,9 @@
     "27064": {
       "name": "Mines (Monster Hotel)",
       "hero": "Vampire Hunter",
-      "weaponTier": "B",
+      "weaponTier": "A",
       "weaponTierByProfile": {
-        "ultimate_dps": "B",
+        "ultimate_dps": "A",
         "ultimate_tank": "A",
         "leveling": "B"
       },
@@ -4109,7 +4165,7 @@
             "COOLDOWN_REDUC"
           ],
           "rank": 1,
-          "subRole": "Spam"
+          "subRole": "UR Trap Spam"
         },
         {
           "mods": [
@@ -4117,7 +4173,20 @@
             "DAMAGE"
           ],
           "rank": 2,
-          "subRole": "DPS"
+          "subRole": "Burst Trap"
+        },
+        {
+          "mods": [
+            "MANA_COST",
+            "SHOCKING"
+          ],
+          "rank": 2,
+          "subRole": "CC Trap",
+          "rankByProfile": {
+            "ultimate_dps": 3,
+            "ultimate_tank": 1,
+            "leveling": 3
+          }
         },
         {
           "mods": [
@@ -4125,7 +4194,7 @@
             "KNOCKBACK"
           ],
           "rank": 3,
-          "subRole": "CC",
+          "subRole": "CC Trap",
           "rankByProfile": {
             "ultimate_dps": 4,
             "ultimate_tank": 2,
@@ -4137,47 +4206,32 @@
             "MANA_COST",
             "BURNING"
           ],
-          "rank": 4,
-          "subRole": "DPS"
+          "rank": 3,
+          "subRole": "DPS Trap"
         }
       ],
       "legendarySynergy": [
-        "APTITUDE"
+        "APTITUDE",
+        "COVER"
       ]
     },
     "27065": {
       "name": "Arc Staff (Warlock Staff)",
       "hero": "Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
-        "ultimate_tank": "C",
-        "leveling": "A"
+        "ultimate_dps": "S",
+        "ultimate_tank": "A",
+        "leveling": "S"
       },
       "combos": [
-        {
-          "mods": [
-            "PIERCE",
-            "ATKSPD"
-          ],
-          "rank": 1,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
-            "PIERCE",
-            "DAMAGE"
-          ],
-          "rank": 2,
-          "subRole": "Mobbing"
-        },
         {
           "mods": [
             "CHARGE_DAMAGE",
             "DAMAGE"
           ],
           "rank": 1,
-          "subRole": "Boss 1v1",
+          "subRole": "Fast Burst",
           "rankByProfile": {
             "ultimate_dps": 1,
             "ultimate_tank": 3,
@@ -4194,6 +4248,30 @@
         },
         {
           "mods": [
+            "PIERCE",
+            "MANA_COST"
+          ],
+          "rank": 1,
+          "subRole": "Spam AoE"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "ATKSPD"
+          ],
+          "rank": 2,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "PIERCE",
+            "DAMAGE"
+          ],
+          "rank": 2,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
             "ATKSPD",
             "DAMAGE"
           ],
@@ -4202,6 +4280,7 @@
         }
       ],
       "legendarySynergy": [
+        "APTITUDE",
         "BUSTER_GENERATOR"
       ]
     },
@@ -4279,11 +4358,11 @@
     "27067": {
       "name": "Shockwave Book (Electrodynamic Textbook)",
       "hero": "Sorcerer",
-      "weaponTier": "A",
+      "weaponTier": "S",
       "weaponTierByProfile": {
-        "ultimate_dps": "A",
+        "ultimate_dps": "S",
         "ultimate_tank": "S",
-        "leveling": "A"
+        "leveling": "S"
       },
       "combos": [
         {
@@ -4297,6 +4376,14 @@
         {
           "mods": [
             "MANA_COST",
+            "PIERCE"
+          ],
+          "rank": 1,
+          "subRole": "Mobbing"
+        },
+        {
+          "mods": [
+            "MANA_COST",
             "DAMAGE"
           ],
           "rank": 2,
@@ -4304,18 +4391,10 @@
         },
         {
           "mods": [
-            "MANA_COST",
-            "PIERCE"
-          ],
-          "rank": 3,
-          "subRole": "Mobbing"
-        },
-        {
-          "mods": [
             "DAMAGE",
             "PIERCE"
           ],
-          "rank": 4,
+          "rank": 2,
           "subRole": "Mobbing"
         },
         {
@@ -4323,12 +4402,12 @@
             "PIERCE",
             "SHOCKING"
           ],
-          "rank": 4,
+          "rank": 3,
           "subRole": "CC",
           "rankByProfile": {
-            "ultimate_dps": 5,
+            "ultimate_dps": 4,
             "ultimate_tank": 1,
-            "leveling": 4
+            "leveling": 3
           }
         }
       ],
