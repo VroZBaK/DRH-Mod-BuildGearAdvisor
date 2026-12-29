@@ -26,6 +26,16 @@ class ModEntry {
 	}
 }
 
+class BisPair {
+	public var modA:String;
+	public var modB:String;
+
+	public function new(modA:String, modB:String) {
+		this.modA = modA;
+		this.modB = modB;
+	}
+}
+
 class CompareRow {
 	public var slot:Int;
 	public var equippedName:String;
@@ -66,9 +76,13 @@ class EvalResult {
 	public var subRole:String;
 	public var matchedRank:Int;
 	public var comboLine:String;
+	public var comboPrefix:String;
+	public var comboMods:Array<ModEntry>;
 	public var bisHintLine:String;
+	public var bisPairs:Array<BisPair>;
 	public var legendaryLine:String;
 	public var legendaryConstant:String;
+	public var legendaryIcon:String;
 	public var breakdownLine:String;
 	public var hasData:Bool;
 	public var hasLegendary:Bool;
@@ -82,8 +96,8 @@ class EvalResult {
 	public var comparisons:Array<CompareRow> = [];
 
 	public function new(weaponId:Int, profile:String, score:Int, tier:String, weaponLineTier:String, subRole:String, matchedRank:Int,
-			comboLine:String, bisHintLine:String, legendaryLine:String, legendaryConstant:String, breakdownLine:String, hasData:Bool,
-			hasLegendary:Bool, iconNames:Array<String>) {
+			comboLine:String, comboPrefix:String, comboMods:Array<ModEntry>, bisHintLine:String, bisPairs:Array<BisPair>, legendaryLine:String,
+			legendaryConstant:String, legendaryIcon:String, breakdownLine:String, hasData:Bool, hasLegendary:Bool, iconNames:Array<String>) {
 		this.weaponId = weaponId;
 		this.profile = profile;
 		this.score = score;
@@ -92,9 +106,13 @@ class EvalResult {
 		this.subRole = subRole;
 		this.matchedRank = matchedRank;
 		this.comboLine = comboLine;
+		this.comboPrefix = comboPrefix;
+		this.comboMods = comboMods != null ? comboMods : [];
 		this.bisHintLine = bisHintLine;
+		this.bisPairs = bisPairs != null ? bisPairs : [];
 		this.legendaryLine = legendaryLine;
 		this.legendaryConstant = legendaryConstant;
+		this.legendaryIcon = legendaryIcon != null ? legendaryIcon : "";
 		this.breakdownLine = breakdownLine;
 		this.hasData = hasData;
 		this.hasLegendary = hasLegendary;
@@ -112,6 +130,7 @@ class EvalResult {
 			comboLine,
 			bisHintLine,
 			legendaryLine,
+			legendaryIcon,
 			breakdownLine,
 			heroName,
 			familyLabel,
@@ -160,16 +179,18 @@ class Evaluator {
 			if (m != null && m.iconName != "")
 				icons.push(m.iconName);
 		}
-		if (legendary != null && legendary.iconName != "")
-			icons.push(legendary.iconName);
+		var legIcon = legendary != null ? legendary.iconName : "";
+		if (legIcon != "")
+			icons.push(legIcon);
 
 		var legConst = legendary != null ? RatingsDb.normalizeKey(legendary.constant) : "";
 		var rule = db.getWeapon(weaponId);
 		var hasLeg = legendary != null;
 		if (rule == null) {
 			var legEval = scoreLegendary(legendary, null, profile, weaponLevel);
-			return new EvalResult(weaponId, profile, 0, "?", "?", "", 0, LocaleText.t("Not in ratings.json yet", "Sin datos en ratings.json"), "",
-				legEval.text, legConst, hasLeg ? ("Leg +" + legEval.points) : "", false, hasLeg, icons);
+			var unratedLine = LocaleText.t("Not in ratings.json yet", "Sin datos en ratings.json");
+			return new EvalResult(weaponId, profile, 0, "?", "?", "", 0, unratedLine, unratedLine, [], "", [], legEval.text, legConst, legIcon,
+				hasLeg ? ("Leg +" + legEval.points) : "", false, hasLeg, icons);
 		}
 
 		// 1. Regular modifier combo score (up to 70 pts)
@@ -177,6 +198,8 @@ class Evaluator {
 		var matchedRank = 0;
 		var subRole = "";
 		var comboLine = LocaleText.t("No synergy combo", "Sin combo recomendado");
+		var comboPrefix = "";
+		var comboMods:Array<ModEntry> = [];
 
 		var bestCombo:ComboRule = null;
 		var bestEffRank = 99;
@@ -206,7 +229,9 @@ class Evaluator {
 			var starPts = Math.round(((avgStars - 1.0) / 4.0) * 28.0);
 			comboPts = rankBase + starPts;
 			var tag = bestEffRank == 1 ? "#1 BiS" : ("#" + bestEffRank);
-			comboLine = tag + ": " + bestPairA.shortLabel() + " + " + bestPairB.shortLabel();
+			comboPrefix = tag + ": ";
+			comboMods = [bestPairA, bestPairB];
+			comboLine = comboPrefix + bestPairA.shortLabel() + " + " + bestPairB.shortLabel();
 		} else if (regularMods.length > 0) {
 			var bestSingle:ModEntry = null;
 			var bestSingleRank = 99;
@@ -228,17 +253,23 @@ class Evaluator {
 				var singleStars = Math.round(((clampStars(bestSingle.stars) - 1.0) / 4.0) * 14.0);
 				comboPts = singleBase + singleStars;
 				subRole = singleRole;
-				comboLine = LocaleText.t("1/2 useful: ", "1/2 util: ") + bestSingle.shortLabel();
+				comboPrefix = LocaleText.t("1/2 useful: ", "1/2 util: ");
+				comboMods = [bestSingle];
+				comboLine = comboPrefix + bestSingle.shortLabel();
 			} else {
 				var names = [for (m in regularMods) m.shortLabel()];
-				comboLine = LocaleText.t("Off-meta: ", "Fuera de meta: ") + names.join(" + ");
+				comboPrefix = LocaleText.t("Off-meta: ", "Fuera de meta: ");
+				comboMods = regularMods.copy();
+				comboLine = comboPrefix + names.join(" + ");
 			}
 		} else {
 			comboLine = LocaleText.t("No modifiers", "Sin modificadores");
+			comboPrefix = comboLine;
 		}
 
 		// Target BiS hint when weapon is not already a #1 combo
-		var bisHint = matchedRank == 1 ? "" : buildBisHint(rule, profile);
+		var bisPairs = matchedRank == 1 ? [] : buildBisPairs(rule, profile);
+		var bisHint = bisPairs.length == 0 ? "" : formatBisHint(bisPairs);
 
 		// 2. Weapon line tier score (up to 15 pts), profile-aware
 		var effLineTier = rule.effectiveTier(profile);
@@ -257,29 +288,34 @@ class Evaluator {
 		var tier = tierFromScore(total);
 		var breakdown = "Roll " + comboPts + "/70  |  Base " + linePts + "/15  |  Leg " + legPts + "/15";
 
-		return new EvalResult(weaponId, profile, total, tier, effLineTier, subRole, matchedRank, comboLine, bisHint, legEval.text, legConst,
-			breakdown, true, hasLeg, icons);
+		return new EvalResult(weaponId, profile, total, tier, effLineTier, subRole, matchedRank, comboLine, comboPrefix, comboMods, bisHint,
+			bisPairs, legEval.text, legConst, legIcon, breakdown, true, hasLeg, icons);
 	}
 
-	static function buildBisHint(rule:WeaponRule, profile:String):String {
+	public static function buildBisPairs(rule:WeaponRule, profile:String):Array<BisPair> {
+		var out:Array<BisPair> = [];
 		if (rule == null || rule.combos.length == 0)
-			return "";
+			return out;
 		var bestRank = 99;
 		for (c in rule.combos) {
 			var r = c.effectiveRank(profile);
 			if (r < bestRank)
 				bestRank = r;
 		}
-		var topPairs:Array<String> = [];
 		for (c in rule.combos) {
 			if (c.effectiveRank(profile) == bestRank) {
-				topPairs.push(LocaleText.modName(c.modA) + " + " + LocaleText.modName(c.modB));
-				if (topPairs.length >= 2)
+				out.push(new BisPair(c.modA, c.modB));
+				if (out.length >= 2)
 					break;
 			}
 		}
-		if (topPairs.length == 0)
-			return "";
+		return out;
+	}
+
+	static function formatBisHint(pairs:Array<BisPair>):String {
+		var topPairs:Array<String> = [];
+		for (p in pairs)
+			topPairs.push(LocaleText.modName(p.modA) + " + " + LocaleText.modName(p.modB));
 		return LocaleText.t("Target BiS: ", "Buscar BiS: ") + topPairs.join("  /  ");
 	}
 

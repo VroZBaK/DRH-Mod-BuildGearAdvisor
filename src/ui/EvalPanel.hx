@@ -10,8 +10,8 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 
 class EvalPanel extends Sprite {
-	static inline final MIN_WIDTH = 286.0;
-	static inline final MAX_WIDTH = 360.0;
+	static inline final MIN_WIDTH = 296.0;
+	static inline final MAX_WIDTH = 420.0;
 	static inline final PAD = 10.0;
 
 	public var panelWidth:Float = MIN_WIDTH;
@@ -44,8 +44,9 @@ class EvalPanel extends Sprite {
 		var accent = Evaluator.tierColor(res.tier);
 		var y:Float = PAD;
 		var maxW:Float = MIN_WIDTH - PAD * 2;
+		var innerMaxX = MAX_WIDTH - PAD;
 
-		// Header: [Tier] Score/100 RollLabel  + real game modifier icons on the right
+		// Header: [Tier] Score/100 RollLabel
 		var tierPill = makePill(res.tier, accent, 0x10131A, 13, true);
 		tierPill.x = PAD;
 		tierPill.y = y;
@@ -59,17 +60,6 @@ class EvalPanel extends Sprite {
 		content.addChild(titleTf);
 
 		var headerRight = titleTf.x + titleTf.width;
-
-		// Attach up to 3 real modifier icons inline on the header right
-		if (res.iconNames != null && res.iconNames.length > 0) {
-			var ix = headerRight + 10;
-			var count = res.iconNames.length > 3 ? 3 : res.iconNames.length;
-			for (i in 0...count) {
-				IconLoader.attachModifierIcon(ctx, res.iconNames[i], 18.0, content, ix, y);
-				ix += 21;
-			}
-			headerRight = ix;
-		}
 		if (headerRight - PAD > maxW)
 			maxW = headerRight - PAD;
 
@@ -113,8 +103,40 @@ class EvalPanel extends Sprite {
 			maxW = tagRowX - PAD;
 		y += 22;
 
-		// Combo details line
-		if (res.comboLine != "") {
+		// Combo details line with inline modifier icons
+		if (res.comboMods != null && res.comboMods.length > 0) {
+			var cx:Float = PAD;
+			if (res.comboPrefix != "") {
+				var prefTf = makeText(res.comboPrefix, 11, 0xE0E6ED, res.matchedRank == 1);
+				prefTf.x = cx;
+				prefTf.y = y;
+				content.addChild(prefTf);
+				cx += prefTf.width + 2;
+			}
+			for (i in 0...res.comboMods.length) {
+				var m = res.comboMods[i];
+				if (i > 0) {
+					var plusTf = makeText(" + ", 11, 0x90A4AE, false);
+					plusTf.x = cx;
+					plusTf.y = y;
+					content.addChild(plusTf);
+					cx += plusTf.width;
+				}
+				var sym = m.iconName != "" ? m.iconName : IconLoader.iconForModType(m.type);
+				if (sym != "") {
+					IconLoader.attachModifierIcon(ctx, sym, 15.0, content, cx, y + 1);
+					cx += 17;
+				}
+				var mTf = makeText(m.shortLabel(), 11, 0xE0E6ED, false);
+				mTf.x = cx;
+				mTf.y = y;
+				content.addChild(mTf);
+				cx += mTf.width;
+			}
+			if (cx - PAD > maxW)
+				maxW = cx - PAD;
+			y += 19;
+		} else if (res.comboLine != "") {
 			var comboTf = makeText(res.comboLine, 11, 0xE0E6ED, false);
 			comboTf.x = PAD;
 			comboTf.y = y;
@@ -124,37 +146,119 @@ class EvalPanel extends Sprite {
 			y += comboTf.height + 2;
 		}
 
-		// Target BiS hint line (when weapon is not already #1 BiS)
-		if (showBis && res.bisHintLine != "") {
-			var bisTf = makeText(res.bisHintLine, 10, 0xFFCC80, false);
-			bisTf.x = PAD;
-			bisTf.y = y;
-			content.addChild(bisTf);
-			if (bisTf.width > maxW)
-				maxW = bisTf.width;
-			y += bisTf.height + 2;
+		// Target BiS hint line(s) with inline official modifier icons
+		if (showBis && res.bisPairs != null && res.bisPairs.length > 0) {
+			var bx:Float = PAD;
+			var lblTf = makeText(LocaleText.t("Target BiS: ", "Buscar BiS: "), 10, 0xFFCC80, true);
+			lblTf.x = bx;
+			lblTf.y = y;
+			content.addChild(lblTf);
+			var indentX = PAD + lblTf.width + 2;
+			bx = indentX;
+
+			for (idx in 0...res.bisPairs.length) {
+				var p = res.bisPairs[idx];
+				var nameA = LocaleText.modName(p.modA);
+				var nameB = LocaleText.modName(p.modB);
+				var iconA = IconLoader.iconForModType(p.modA);
+				var iconB = IconLoader.iconForModType(p.modB);
+
+				// Measure pair width so second pair wraps cleanly instead of overflowing MAX_WIDTH
+				var tfA = makeText(nameA, 10, 0xFFCC80, false);
+				var tfPlus = makeText(" + ", 10, 0xFFB74D, false);
+				var tfB = makeText(nameB, 10, 0xFFCC80, false);
+				var pairW = (iconA != "" ? 16.0 : 0.0) + tfA.width + tfPlus.width + (iconB != "" ? 16.0 : 0.0) + tfB.width;
+
+				if (idx > 0) {
+					if (bx + 14 + pairW > innerMaxX) {
+						y += 17;
+						bx = indentX;
+					} else {
+						var slashTf = makeText(" / ", 10, 0xFFB74D, false);
+						slashTf.x = bx;
+						slashTf.y = y;
+						content.addChild(slashTf);
+						bx += slashTf.width;
+					}
+				}
+
+				if (iconA != "") {
+					IconLoader.attachModifierIcon(ctx, iconA, 14.0, content, bx, y + 1);
+					bx += 16;
+				}
+				tfA.x = bx;
+				tfA.y = y;
+				content.addChild(tfA);
+				bx += tfA.width;
+
+				tfPlus.x = bx;
+				tfPlus.y = y;
+				content.addChild(tfPlus);
+				bx += tfPlus.width;
+
+				if (iconB != "") {
+					IconLoader.attachModifierIcon(ctx, iconB, 14.0, content, bx, y + 1);
+					bx += 16;
+				}
+				tfB.x = bx;
+				tfB.y = y;
+				content.addChild(tfB);
+				bx += tfB.width;
+
+				if (bx - PAD > maxW)
+					maxW = bx - PAD;
+			}
+			y += 18;
 		}
 
-		// Legendary details line
+		// Legendary details line with inline legendary icon
 		if (res.legendaryLine != "") {
-			var legTf = makeText("LEG: " + res.legendaryLine, 11, 0xCE93D8, true);
-			legTf.x = PAD;
+			var lx:Float = PAD;
+			var legLbl = makeText("LEG: ", 11, 0xCE93D8, true);
+			legLbl.x = lx;
+			legLbl.y = y;
+			content.addChild(legLbl);
+			lx += legLbl.width + 1;
+
+			var legSym = res.legendaryIcon != "" ? res.legendaryIcon : IconLoader.iconForLegendary(res.legendaryConstant);
+			if (legSym != "") {
+				IconLoader.attachModifierIcon(ctx, legSym, 15.0, content, lx, y + 1);
+				lx += 17;
+			}
+
+			var legTf = makeText(res.legendaryLine, 11, 0xCE93D8, true);
+			legTf.x = lx;
 			legTf.y = y;
 			content.addChild(legTf);
-			if (legTf.width > maxW)
-				maxW = legTf.width;
-			y += legTf.height + 2;
+			lx += legTf.width;
+			if (lx - PAD > maxW)
+				maxW = lx - PAD;
+			y += 19;
 		}
 
-		// Non-stacking legendary warning
+		// Non-stacking legendary warning with icon
 		if (res.stackWarningLine != "") {
-			var warnTf = makeText("! " + res.stackWarningLine, 10, 0xFF8A65, true);
-			warnTf.x = PAD;
+			var wx:Float = PAD;
+			var exclTf = makeText("! ", 10, 0xFF8A65, true);
+			exclTf.x = wx;
+			exclTf.y = y;
+			content.addChild(exclTf);
+			wx += exclTf.width;
+
+			var wSym = res.legendaryIcon != "" ? res.legendaryIcon : IconLoader.iconForLegendary(res.legendaryConstant);
+			if (wSym != "") {
+				IconLoader.attachModifierIcon(ctx, wSym, 14.0, content, wx, y + 1);
+				wx += 16;
+			}
+
+			var warnTf = makeText(res.stackWarningLine, 10, 0xFF8A65, true);
+			warnTf.x = wx;
 			warnTf.y = y;
 			content.addChild(warnTf);
-			if (warnTf.width > maxW)
-				maxW = warnTf.width;
-			y += warnTf.height + 3;
+			wx += warnTf.width;
+			if (wx - PAD > maxW)
+				maxW = wx - PAD;
+			y += 18;
 		}
 
 		// Score breakdown line
@@ -168,10 +272,16 @@ class EvalPanel extends Sprite {
 			y += bdTf.height + 3;
 		}
 
-		// Shop calendar forecast line
+		// Shop calendar forecast line (word-wrapped cleanly for full readable sentences)
 		if (res.shopForecastLine != "") {
 			var fcColor = res.shopForecastBest ? 0xFFD54F : 0x80DEEA;
 			var fcTf = makeText(res.shopForecastLine, 10, fcColor, res.shopForecastBest);
+			var maxLineW = MAX_WIDTH - PAD * 2;
+			if (fcTf.width > maxLineW) {
+				fcTf.multiline = true;
+				fcTf.wordWrap = true;
+				fcTf.width = maxLineW;
+			}
 			fcTf.x = PAD;
 			fcTf.y = y;
 			content.addChild(fcTf);

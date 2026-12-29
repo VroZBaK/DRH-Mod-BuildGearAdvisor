@@ -63,6 +63,24 @@ class LocaleText {
 		};
 	}
 
+	public static function legendaryName(constant:String):String {
+		return switch (constant) {
+			case "STAMINA": "Stamina";
+			case "APTITUDE": "Aptitude";
+			case "ACCELERATION": "Acceleration";
+			case "BEAST_MASTER": "Beast Master";
+			case "ANIMAL_FURY": "Animal Fury";
+			case "ADMIRALS_WISDOM": "Admiral's Wisdom";
+			case "BUSTER_GENERATOR": "Buster Gen";
+			case "BRAIN_TRUST": "Brain Trust";
+			case "MIDAS_TOUCH": "Midas Touch";
+			case "BARRIER": "Barrier";
+			case "COVER": "Cover";
+			case "COMPREHENSION": "Comprehension";
+			default: constant;
+		};
+	}
+
 	public static function verdictLabel(verdict:String):String {
 		return switch (verdict) {
 			case "UPGRADE": t("UPGRADE", "MEJORA");

@@ -6,7 +6,11 @@ import gameMasterDictionary.GMLegendaryModifier;
 import gameMasterDictionary.GMModifier;
 import gameMasterDictionary.GMOffer;
 import gameMasterDictionary.GMOfferDetail;
+import haxe.Json;
+import mods.api.Dictionaries;
 import mods.weapon_evaluator.Evaluator;
+import sys.FileSystem;
+import sys.io.File;
 
 class ScheduledOffer {
 	public var offerId:Int;
@@ -20,12 +24,13 @@ class ScheduledOffer {
 	public var power:Int;
 	public var price:Int;
 	public var currency:String;
+	public var rarity:String;
 	public var isLegendaryRarity:Bool;
 	public var regularMods:Array<ModEntry>;
 	public var legendaryMod:ModEntry;
 
 	public function new(offerId:Int, weaponId:Int, weaponName:String, startTimeMs:Float, endTimeMs:Float, dateLabel:String, isToday:Bool, level:Int,
-			power:Int, price:Int, currency:String, isLegendaryRarity:Bool, regularMods:Array<ModEntry>, legendaryMod:ModEntry) {
+			power:Int, price:Int, currency:String, rarity:String, isLegendaryRarity:Bool, regularMods:Array<ModEntry>, legendaryMod:ModEntry) {
 		this.offerId = offerId;
 		this.weaponId = weaponId;
 		this.weaponName = weaponName;
@@ -37,6 +42,7 @@ class ScheduledOffer {
 		this.power = power;
 		this.price = price;
 		this.currency = currency;
+		this.rarity = rarity;
 		this.isLegendaryRarity = isLegendaryRarity;
 		this.regularMods = regularMods;
 		this.legendaryMod = legendaryMod;
@@ -72,6 +78,9 @@ class ShopCalendar {
 	/** Cache of best upcoming offer keyed by "<profile>:<weaponId>" for O(1) hover lookups. */
 	var bestCache:Map<String, ScoredOffer> = new Map();
 
+	/** Cache of resolved modifier constants to avoid repeated dictionary lookups across 1,400+ offers. */
+	var modCache:Map<String, ModEntry> = new Map();
+
 	public function new() {}
 
 	public function clearCache():Void {
@@ -82,17 +91,29 @@ class ShopCalendar {
 		upcomingOffers = [];
 		upcomingByWeapon = new Map();
 		bestCache = new Map();
+		modCache = new Map();
 		totalIndexed = 0;
 
-		if (facade == null || facade.gameMaster == null || facade.gameMaster.Offers == null) {
-			log("ShopCalendar: gameMaster.Offers not available");
+		if (facade == null || facade.gameMaster == null) {
+			log("ShopCalendar: gameMaster not available");
 			return;
 		}
 
 		var nowMs = Date.now().getTime();
 		var gm = facade.gameMaster;
-		var offers = gm.Offers;
 
+		// Primary source: read full future offer schedule directly from DB_GameMaster_C.json
+		// (the game engine filters facade.gameMaster.Offers down to only today's active offers).
+		if (tryLoadFromGameMasterJson(gm, familyByWeaponId, nowMs, log)) {
+			return;
+		}
+
+		// Fallback: read active offers from facade.gameMaster.Offers
+		if (gm.Offers == null) {
+			log("ShopCalendar: gameMaster.Offers not available");
+			return;
+		}
+		var offers = gm.Offers;
 		try {
 			for (i in 0...offers.length) {
 				var offer:GMOffer = offers[i];
@@ -115,39 +136,135 @@ class ShopCalendar {
 					var wid:Int = cast det.WeaponId;
 					if (wid <= 0)
 						continue;
-
-					var regular:Array<ModEntry> = [];
-					var leg:ModEntry = null;
-					var rawMods = [det.Modifier1, det.Modifier2, det.Modifier3];
-					for (rm in rawMods) {
-						if (rm == null || rm == "")
-							continue;
-						var resolved = resolveModConstant(gm, rm);
-						if (resolved == null)
-							continue;
-						if (resolved.isLegendary)
-							leg = resolved;
-						else
-							regular.push(resolved);
-					}
-
-					var wName = familyByWeaponId.exists(wid) ? familyByWeaponId.get(wid) : ("Weapon #" + wid);
-					var rarity = det.Rarity != null ? det.Rarity.toUpperCase() : (offer.Rarity != null ? offer.Rarity.toUpperCase() : "");
-					var isLeg = (rarity == "LEGENDARY") || (leg != null);
-
-					var sched = new ScheduledOffer(cast offer.Id, wid, wName, startMs, endMs, dateStr, isToday, cast det.Level,
-						cast det.WeaponPower, priceInt, curr, isLeg, regular, leg);
-					upcomingOffers.push(sched);
-					if (!upcomingByWeapon.exists(wid))
-						upcomingByWeapon.set(wid, []);
-					upcomingByWeapon.get(wid).push(sched);
-					totalIndexed++;
+					addResolvedOffer(gm, familyByWeaponId, cast offer.Id, wid, startMs, endMs, dateStr, isToday, cast det.Level,
+						cast det.WeaponPower, priceInt, curr, det.Rarity != null ? det.Rarity : offer.Rarity, det.Modifier1, det.Modifier2,
+						det.Modifier3);
 				}
 			}
-			log("ShopCalendar: indexed " + totalIndexed + " upcoming weapon offers");
+			log("ShopCalendar: indexed " + totalIndexed + " active weapon offers (from GameMaster)");
 		} catch (e:Dynamic) {
 			log("ShopCalendar build error: " + e);
 		}
+	}
+
+	function tryLoadFromGameMasterJson(gm:Dynamic, familyByWeaponId:Map<Int, String>, nowMs:Float, log:String->Void):Bool {
+		var gmPath = findGameMasterJsonPath();
+		if (gmPath == null)
+			return false;
+
+		try {
+			var raw = File.getContent(gmPath);
+			var offersSlice = extractJsonArray(raw, "\"Offers\"");
+			var detailsSlice = extractJsonArray(raw, "\"OfferDetails\"");
+			if (offersSlice == null || detailsSlice == null)
+				return false;
+
+			var rawOffers:Array<Dynamic> = Json.parse(offersSlice);
+			var rawDetails:Array<Dynamic> = Json.parse(detailsSlice);
+			if (rawOffers == null || rawDetails == null)
+				return false;
+
+			var offerMeta:Map<Int, Dynamic> = new Map();
+			for (i in 0...rawOffers.length) {
+				var o = rawOffers[i];
+				if (o == null)
+					continue;
+				var startStr:Dynamic = Reflect.field(o, "StartDate");
+				var endStr:Dynamic = Reflect.field(o, "EndDate");
+				if (startStr == null)
+					continue;
+				var startMs = parseIsoUtcMs(Std.string(startStr));
+				if (startMs <= 0)
+					continue;
+				var endMs = endStr != null ? parseIsoUtcMs(Std.string(endStr)) : (startMs + 86400000.0);
+				if (endMs < nowMs)
+					continue;
+
+				var idVal:Dynamic = Reflect.field(o, "Id");
+				if (idVal == null)
+					continue;
+				var oid:Int = Std.int(idVal);
+				offerMeta.set(oid, {
+					startMs: startMs,
+					endMs: endMs,
+					isToday: (startMs <= nowMs && endMs >= nowMs),
+					dateStr: formatDayMonth(Date.fromTime(startMs)),
+					price: Reflect.field(o, "Price") != null ? Math.round(Reflect.field(o, "Price")) : 0,
+					currency: Reflect.field(o, "CurrencyType") != null ? Std.string(Reflect.field(o, "CurrencyType")) : "BASIC",
+					rarity: Reflect.field(o, "Rarity") != null ? Std.string(Reflect.field(o, "Rarity")) : ""
+				});
+			}
+
+			for (j in 0...rawDetails.length) {
+				var d = rawDetails[j];
+				if (d == null)
+					continue;
+				var widVal:Dynamic = Reflect.field(d, "WeaponId");
+				if (widVal == null)
+					continue;
+				var wid:Int = Std.int(widVal);
+				if (wid <= 0)
+					continue;
+
+				var oidVal:Dynamic = Reflect.field(d, "OfferId");
+				if (oidVal == null)
+					continue;
+				var oid:Int = Std.int(oidVal);
+				var meta = offerMeta.get(oid);
+				if (meta == null)
+					continue;
+
+				var lvlVal:Dynamic = Reflect.field(d, "Level");
+				var pwrVal:Dynamic = Reflect.field(d, "WeaponPower");
+				var rarVal:Dynamic = Reflect.field(d, "Rarity");
+				var m1:Dynamic = Reflect.field(d, "Modifier1");
+				var m2:Dynamic = Reflect.field(d, "Modifier2");
+				var m3:Dynamic = Reflect.field(d, "Modifier3");
+
+				addResolvedOffer(gm, familyByWeaponId, oid, wid, meta.startMs, meta.endMs, meta.dateStr, meta.isToday,
+					lvlVal != null ? Std.int(lvlVal) : 0, pwrVal != null ? Std.int(pwrVal) : 0, meta.price, meta.currency,
+					rarVal != null ? Std.string(rarVal) : meta.rarity, m1 != null ? Std.string(m1) : null, m2 != null ? Std.string(m2) : null,
+					m3 != null ? Std.string(m3) : null);
+			}
+
+			if (totalIndexed > 0) {
+				log("ShopCalendar: indexed " + totalIndexed + " upcoming weapon offers (from DB_GameMaster_C.json)");
+				return true;
+			}
+		} catch (e:Dynamic) {
+			log("ShopCalendar JSON fallback error: " + e);
+		}
+		return false;
+	}
+
+	function addResolvedOffer(gm:Dynamic, familyByWeaponId:Map<Int, String>, offerId:Int, wid:Int, startMs:Float, endMs:Float, dateStr:String,
+			isToday:Bool, level:Int, power:Int, priceInt:Int, curr:String, rarityRaw:String, mod1:String, mod2:String, mod3:String):Void {
+		var regular:Array<ModEntry> = [];
+		var leg:ModEntry = null;
+		var rawMods = [mod1, mod2, mod3];
+		for (rm in rawMods) {
+			if (rm == null || rm == "")
+				continue;
+			var resolved = resolveModConstant(gm, rm);
+			if (resolved == null)
+				continue;
+			if (resolved.isLegendary)
+				leg = resolved;
+			else
+				regular.push(resolved);
+		}
+
+		var wName = familyByWeaponId.exists(wid) ? familyByWeaponId.get(wid) : ("Weapon #" + wid);
+		var rarity = rarityRaw != null ? rarityRaw.toUpperCase() : "";
+		var isLeg = (rarity == "LEGENDARY") || (leg != null);
+
+		var sched = new ScheduledOffer(offerId, wid, wName, startMs, endMs, dateStr, isToday, level, power, priceInt, curr, rarity, isLeg, regular,
+			leg);
+		upcomingOffers.push(sched);
+		if (!upcomingByWeapon.exists(wid))
+			upcomingByWeapon.set(wid, []);
+		upcomingByWeapon.get(wid).push(sched);
+		totalIndexed++;
 	}
 
 	public function bestUpcomingForWeapon(weaponId:Int, evaluator:Evaluator, profile:String):ScoredOffer {
@@ -253,26 +370,103 @@ class ShopCalendar {
 		return scored;
 	}
 
-	static function resolveModConstant(gm:Dynamic, constant:String):ModEntry {
+	function resolveModConstant(gm:Dynamic, constant:String):ModEntry {
+		if (modCache.exists(constant))
+			return modCache.get(constant);
+		var result:ModEntry = null;
 		try {
-			var m:GMModifier = gm.modifiersByConstant.itemFor(constant);
-			if (m != null) {
+			var m:GMModifier = Dictionaries.get(gm.modifiersByConstant, constant);
+			if (m != null && m.Constant != null) {
 				var mName = GameMasterLocale.getGameMasterSubString("MODIFIER_NAME", m.Constant);
-				return new ModEntry(m.Type, cast m.Level, m.Constant, mName, m.IconName, false);
+				result = new ModEntry(m.Type, cast m.Level, m.Constant, mName, m.IconName, false);
 			}
 		} catch (e:Dynamic) {
 			var _ = e;
 		}
-		try {
-			var lm:GMLegendaryModifier = gm.legendaryModifiersByConstant.itemFor(constant);
-			if (lm != null) {
-				var lName = GameMasterLocale.getGameMasterSubString("LEGENDARY_MODIFIER_NAME", lm.Constant);
-				return new ModEntry("LEGENDARY", 0, lm.Constant, lName, lm.IconName, true);
+		if (result == null) {
+			try {
+				var lm:GMLegendaryModifier = Dictionaries.get(gm.legendaryModifiersByConstant, constant);
+				if (lm != null && lm.Constant != null) {
+					var lName = GameMasterLocale.getGameMasterSubString("LEGENDARY_MODIFIER_NAME", lm.Constant);
+					result = new ModEntry("LEGENDARY", 0, lm.Constant, lName, lm.IconName, true);
+				}
+			} catch (e:Dynamic) {
+				var _ = e;
 			}
-		} catch (e:Dynamic) {
-			var _ = e;
+		}
+		modCache.set(constant, result);
+		return result;
+	}
+
+	static function findGameMasterJsonPath():String {
+		var candidates = ["Resources/Levels/DB_GameMaster_C.json", "./Resources/Levels/DB_GameMaster_C.json"];
+		for (p in candidates) {
+			if (FileSystem.exists(p))
+				return p;
 		}
 		return null;
+	}
+
+	/** Extracts a top-level JSON array slice `[...]` following `keyToken` without parsing the entire 6MB file. */
+	static function extractJsonArray(raw:String, keyToken:String):String {
+		var keyPos = raw.indexOf(keyToken);
+		if (keyPos < 0)
+			return null;
+		var start = raw.indexOf("[", keyPos + keyToken.length);
+		if (start < 0)
+			return null;
+		var depth = 0;
+		var inStr = false;
+		var esc = false;
+		var len = raw.length;
+		var i = start;
+		while (i < len) {
+			var ch = StringTools.fastCodeAt(raw, i);
+			if (inStr) {
+				if (esc) {
+					esc = false;
+				} else if (ch == 92) { // '\'
+					esc = true;
+				} else if (ch == 34) { // '"'
+					inStr = false;
+				}
+			} else {
+				if (ch == 34) {
+					inStr = true;
+				} else if (ch == 91) { // '['
+					depth++;
+				} else if (ch == 93) { // ']'
+					depth--;
+					if (depth == 0)
+						return raw.substring(start, i + 1);
+				}
+			}
+			i++;
+		}
+		return null;
+	}
+
+	static function parseIsoUtcMs(iso:String):Float {
+		if (iso == null || iso.length < 19)
+			return 0.0;
+		var y = Std.parseInt(iso.substr(0, 4));
+		var m = Std.parseInt(iso.substr(5, 2));
+		var d = Std.parseInt(iso.substr(8, 2));
+		var hh = Std.parseInt(iso.substr(11, 2));
+		var mm = Std.parseInt(iso.substr(14, 2));
+		var ss = Std.parseInt(iso.substr(17, 2));
+		if (y == null || m == null || d == null)
+			return 0.0;
+		var yr = m <= 2 ? (y - 1) : y;
+		var era = Math.floor(yr / 400);
+		var yoe = yr - era * 400;
+		var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+		var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+		var days:Float = era * 146097.0 + doe - 719468.0;
+		var h:Float = hh != null ? hh : 0;
+		var mi:Float = mm != null ? mm : 0;
+		var s:Float = ss != null ? ss : 0;
+		return (((days * 24.0 + h) * 60.0 + mi) * 60.0 + s) * 1000.0;
 	}
 
 	static function formatDayMonth(d:Date):String {

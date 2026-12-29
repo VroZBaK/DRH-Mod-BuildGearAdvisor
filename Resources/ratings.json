@@ -4492,5 +4492,1475 @@
         "STAMINA"
       ]
     }
+  },
+  "builds": {
+    "Pyromancer": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Burst + AoE Core",
+          "nameEs": "Meta UR: Burst + AoE Core",
+          "noteEn": "Highest UR DPS: alternate Meteor + Flame Pulse with Aptitude; Flame Wall melts spawners and Barrier adds survivability.",
+          "noteEs": "Maximo DPS en UR: alterna Meteor + Flame Pulse con Aptitude; Flame Wall derrite spawners y Barrier da aguante.",
+          "slots": [
+            {
+              "weaponId": 30001,
+              "roleEn": "Burst AoE",
+              "roleEs": "Burst Boss/AoE",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30103,
+              "roleEn": "360 Clear",
+              "roleEs": "Clear 360 AoE",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30101,
+              "roleEn": "Zone / Spawners",
+              "roleEs": "Zona / Spawners",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Safe Poke (+5 Proj Glove)",
+          "nameEs": "Alternativa: Rango Seguro (Guante)",
+          "noteEn": "Great when low on mana or picking off stragglers; Fireball Glove shines specifically with Scaling (+5 projectiles).",
+          "noteEs": "Comoda para rematar a distancia o sin mana; Fireball Glove rinde bien si rollea Escalado (+5 proyectiles).",
+          "slots": [
+            {
+              "weaponId": 30001,
+              "roleEn": "Burst AoE",
+              "roleEs": "Burst Boss/AoE",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30103,
+              "roleEn": "360 Clear",
+              "roleEs": "Clear 360 AoE",
+              "mods": [
+                "INCREASE_COLLISION",
+                "MANA_COST"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30302,
+              "roleEn": "Ranged +5 Proj",
+              "roleEs": "Rango +5 Proj",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "nameEn": "Mobile / Escape Setup",
+          "nameEs": "Situacional: Movilidad / Escape",
+          "noteEn": "Trades 3rd-slot damage for instant dash escapes with Flame Dive when running without a dedicated tank.",
+          "noteEs": "Sacrifica algo de dano del 3er slot para escapar rapido con Flame Dive cuando jugas sin tanque fijo.",
+          "slots": [
+            {
+              "weaponId": 30001,
+              "roleEn": "Burst AoE",
+              "roleEs": "Burst AoE",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30103,
+              "roleEn": "360 Clear",
+              "roleEs": "Clear 360 AoE",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30102,
+              "roleEn": "Dash / Escape",
+              "roleEs": "Dash / Escape",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Safe Utility & Wave Control",
+          "nameEs": "Utilidad y Control Seguro",
+          "noteEn": "Pyromancer has low base HP to tank directly; stack Barrier + Cover + Stamina and control waves with Pulse & Dive.",
+          "noteEs": "Pyro tiene poca vida base para tanquear puro; combina Barrier + Cover + Stamina y controla oleadas con Pulse y Dive.",
+          "slots": [
+            {
+              "weaponId": 30103,
+              "roleEn": "360 Wave CC",
+              "roleEs": "Control 360",
+              "mods": [
+                "INCREASE_COLLISION",
+                "MANA_COST"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 30102,
+              "roleEn": "Mobility / Stun",
+              "roleEs": "Escape / Stun",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 30001,
+              "roleEn": "Safe Burst",
+              "roleEs": "Burst Seguro",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Fast Story & Ascension Rush",
+          "nameEs": "Meta Historia: Clear Ultrarrapido",
+          "noteEn": "Fastest leveling & ascension loadout: Area+ Flame Pulse clears rooms while Flame Dive + Acceleration zooms through maps.",
+          "noteEs": "La mas rapida para subir y ascender: Flame Pulse con Area+ limpia salas y Flame Dive + Acceleration vuela por el mapa.",
+          "slots": [
+            {
+              "weaponId": 30103,
+              "roleEn": "Room Clear",
+              "roleEs": "Clear Salas",
+              "mods": [
+                "INCREASE_COLLISION",
+                "MANA_COST"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 30102,
+              "roleEn": "Speed Dash",
+              "roleEs": "Dash Veloz",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 30302,
+              "roleEn": "Fast Finish",
+              "roleEs": "Remate Rapido",
+              "mods": [
+                "PIERCE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Story Clear + Boss Melt",
+          "nameEs": "Alternativa: Clear + Bosses",
+          "noteEn": "Same fast room clear, swapping the glove for Meteor Orb to delete campaign bosses.",
+          "noteEs": "Igual de rapida para limpiar, pero suma Meteor Orb para bajar rapido los jefes de la historia.",
+          "slots": [
+            {
+              "weaponId": 30103,
+              "roleEn": "Room Clear",
+              "roleEs": "Clear Salas",
+              "mods": [
+                "INCREASE_COLLISION",
+                "MANA_COST"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 30001,
+              "roleEn": "Boss Burst",
+              "roleEs": "Burst Bosses",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30102,
+              "roleEn": "Speed Dash",
+              "roleEs": "Movilidad",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "ACCELERATION"
+            }
+          ]
+        }
+      ]
+    },
+    "Dragon Knight": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Halberd + Strike + Atk Charm",
+          "nameEs": "Meta UR: Halberd + Strike + Atk Charm",
+          "noteEn": "#1 UR build in the game: spam Attack Charm for buff + i-frames, spin 360 with Halberd, snipe bats with Strike Spear.",
+          "noteEs": "Build reina de UR: spamea Attack Charm (buff + i-frames), gira 360 con Halberd y limpia murcielagos con Strike Spear.",
+          "slots": [
+            {
+              "weaponId": 30411,
+              "roleEn": "360 AoE Hold",
+              "roleEs": "AoE 360 Hold",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30421,
+              "roleEn": "Dash / Bats",
+              "roleEs": "Dash / Aereos",
+              "mods": [
+                "MANA_COST",
+                "PIERCE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30431,
+              "roleEn": "DPS Buff + i-frame",
+              "roleEs": "Buff + i-frame",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Burst Ranged (+5 Proj Snare)",
+          "nameEs": "Alternativa: Burst Rango (Snare)",
+          "noteEn": "Swap Strike Spear for a Scaling + Charge Damage Snare Spear for massive ranged boss burst.",
+          "noteEs": "Cambia Strike Spear por Snare Spear con Escalado + Dano Carga para sumar burst fuerte a distancia en bosses.",
+          "slots": [
+            {
+              "weaponId": 30411,
+              "roleEn": "360 AoE Hold",
+              "roleEs": "AoE 360 Hold",
+              "mods": [
+                "ATKSPD",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30422,
+              "roleEn": "Burst +5 Proj",
+              "roleEs": "Burst +5 Proj",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 30431,
+              "roleEn": "DPS Buff + i-frame",
+              "roleEs": "Buff + i-frame",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "nameEn": "Floor 30+ Safe Double Charm",
+          "nameEs": "Situacional: Doble Charm (Pisos 30+)",
+          "noteEn": "Near-immortal on high floors by cycling i-frames between Attack & Defense Charms while spinning Halberd.",
+          "noteEs": "Casi inmortal en pisos altos rotando i-frames entre Attack y Defense Charm mientras giras con Halberd.",
+          "slots": [
+            {
+              "weaponId": 30411,
+              "roleEn": "360 AoE Hold",
+              "roleEs": "AoE 360 Hold",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 30431,
+              "roleEn": "DPS Buff",
+              "roleEs": "Buff Dano",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 30432,
+              "roleEn": "Def + i-frame",
+              "roleEs": "Escudo + i-frame",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR Tank: Immortal i-frames",
+          "nameEs": "Meta UR Tank: Inmortal con i-frames",
+          "noteEn": "Chain Defense Charm and Attack Charm for permanent shields and i-frames while knocking back crowds with Halberd.",
+          "noteEs": "Encadena Defense Charm y Attack Charm para tener escudo e i-frames casi permanentes mientras empujas con Halberd.",
+          "slots": [
+            {
+              "weaponId": 30411,
+              "roleEn": "360 Crowd Control",
+              "roleEs": "CC 360",
+              "mods": [
+                "ATKSPD",
+                "KNOCKBACK"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 30432,
+              "roleEn": "Defense + i-frame",
+              "roleEs": "Defensa + i-frame",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 30431,
+              "roleEn": "Team Buff + i-frame",
+              "roleEs": "Buff + i-frame",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Speed Rush",
+          "nameEs": "Meta Historia: Rush Veloz",
+          "noteEn": "Dash through corridors with Strike Spear + Acceleration and wipe rooms with Halberd + Attack Charm.",
+          "noteEs": "Cruza pasillos con Strike Spear + Acceleration y limpia salas al toque con Halberd y Attack Charm.",
+          "slots": [
+            {
+              "weaponId": 30411,
+              "roleEn": "360 Room Clear",
+              "roleEs": "Clear 360",
+              "mods": [
+                "ATKSPD",
+                "DAMAGE"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 30421,
+              "roleEn": "Fast Dash",
+              "roleEs": "Dash Rapido",
+              "mods": [
+                "MANA_COST",
+                "PIERCE"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 30431,
+              "roleEn": "Damage Buff",
+              "roleEs": "Buff Dano",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    },
+    "Ghost Samurai": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Muramasa + Kusanagi Spirit Spam",
+          "nameEs": "Meta UR: Muramasa + Kusanagi + Knives",
+          "noteEn": "Max Spirit Energy + HP with 2x Aptitude (stacks!). Muramasa clears AoE, Kusanagi melts fast, Knives snipe bats.",
+          "noteEs": "Subi Spirit Energy + HP con 2x Aptitude (si stackea!). Muramasa limpia AoE, Kusanagi derrite y Knives baja aereos.",
+          "slots": [
+            {
+              "weaponId": 12502,
+              "roleEn": "Core Spirit AoE",
+              "roleEs": "Core AoE Spirit",
+              "mods": [
+                "MANA_COST",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 12501,
+              "roleEn": "Fast DPS",
+              "roleEs": "DPS Rapido",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 22501,
+              "roleEn": "Ranged / Bats",
+              "roleEs": "Rango / Aereos",
+              "mods": [
+                "MANA_COST",
+                "DAMAGE"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Double Muramasa Pure Melee",
+          "nameEs": "Alternativa: Doble Muramasa Melee",
+          "noteEn": "Swap Throwing Knives for a second Muramasa to chain charged AoE slashes non-stop.",
+          "noteEs": "Ideal si ya tenes 2 buenas Muramasas: encadenas cortes cargados en area sin parar y cargas Buster rapidisimo.",
+          "slots": [
+            {
+              "weaponId": 12502,
+              "roleEn": "AoE Slash 1",
+              "roleEs": "AoE Corte 1",
+              "mods": [
+                "MANA_COST",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 12501,
+              "roleEn": "Fast DPS",
+              "roleEs": "DPS Rapido",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 12502,
+              "roleEn": "AoE Slash 2",
+              "roleEs": "AoE Corte 2",
+              "mods": [
+                "MANA_COST",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "UR Bruiser / Tank Setup",
+          "nameEs": "Meta Bruiser / Tank UR",
+          "noteEn": "Stack Barrier + Cover + Stamina with high HP and Cripple on Long Sword to slow dangerous packs.",
+          "noteEs": "Combina Barrier + Cover + Stamina con mucha vida y Cripple en Long Sword para frenar grupos peligrosos.",
+          "slots": [
+            {
+              "weaponId": 12502,
+              "roleEn": "AoE Control",
+              "roleEs": "Control AoE",
+              "mods": [
+                "MANA_COST",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 12501,
+              "roleEn": "Flinch / Speed",
+              "roleEs": "Flinch / Mov.",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 10003,
+              "roleEn": "Cripple Debuff",
+              "roleEs": "Debuff Mutilar",
+              "mods": [
+                "MANA_COST",
+                "CRIPPLE"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Katana Speed Clear",
+          "nameEs": "Meta Historia: Rush de Katanas",
+          "noteEn": "Fast mobility with Kusanagi + Acceleration, big room clears with Muramasa, Shurikens for ranged targets.",
+          "noteEs": "Limpieza rapidisima con movilidad de Kusanagi, area de Muramasa y Shurikens para enemigos a distancia.",
+          "slots": [
+            {
+              "weaponId": 12501,
+              "roleEn": "Fast Clear",
+              "roleEs": "Clear Veloz",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 12502,
+              "roleEn": "Room AoE",
+              "roleEs": "AoE Salas",
+              "mods": [
+                "MANA_COST",
+                "INCREASE_COLLISION"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 22502,
+              "roleEn": "Ranged Clear",
+              "roleEs": "Rango / Limpieza",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    },
+    "Berserker": {
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR Tank: Dual Hammer + Battlerangs",
+          "nameEs": "Meta UR Tank: 2 Martillos + Boomerang",
+          "noteEn": "Best CC trio in UR (75 HP / 75 Def): slow whole rooms with Battlerangs, stun 360 with Heavier Hammer, burst lines with Battle Hammer.",
+          "noteEs": "El mejor trio de CC en UR (75 HP / 75 Def): frena salas con Battlerangs, stunea 360 con Heavier Hammer y pega en linea con Battle Hammer.",
+          "slots": [
+            {
+              "weaponId": 11504,
+              "roleEn": "Line Fissure / Boss",
+              "roleEs": "Fisura Linea / Boss",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 11502,
+              "roleEn": "360 Stun / CC",
+              "roleEs": "Stun / CC 360",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 22002,
+              "roleEn": "Ranged Chill+Cripple",
+              "roleEs": "CC Rango Chill+Mut",
+              "mods": [
+                "CHILLING",
+                "CRIPPLE"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Suricata Trio: Dual Hammer + War Scythe",
+          "nameEs": "Alternativa: 2 Martillos + Monster Axe",
+          "noteEn": "More melee DPS & aggro control using Monster Axe (objectively the strongest axe) instead of Battlerangs.",
+          "noteEs": "Mas dano melee y control de agro con Monster Axe (la mejor hacha del juego) en lugar de Battlerangs.",
+          "slots": [
+            {
+              "weaponId": 11504,
+              "roleEn": "Line Fissure",
+              "roleEs": "Fisura Linea",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 11502,
+              "roleEn": "360 AoE CC",
+              "roleEs": "AoE 360 CC",
+              "mods": [
+                "COOLDOWN_REDUC",
+                "MANA_COST"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 11003,
+              "roleEn": "Melee Flinch/DPS",
+              "roleEs": "Melee DPS / Agro",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "ACCELERATION"
+            }
+          ]
+        }
+      ],
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Berserker DPS: Hammer + Axe + Rocks",
+          "nameEs": "Meta Berserker DPS: Martillo + Hacha + Rocas",
+          "noteEn": "Max damage Berserker: pair Battle Hammer + Monster Axe and nuke elites from range with charged Giant Rocks.",
+          "noteEs": "Maximo dano en Berserker: combina Battle Hammer + Monster Axe y derrite elites a distancia con Giant Rocks cargadas.",
+          "slots": [
+            {
+              "weaponId": 11504,
+              "roleEn": "Burst Fissure",
+              "roleEs": "Burst Fisura",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 11003,
+              "roleEn": "Sustained Melee",
+              "roleEs": "DPS Sostenido",
+              "mods": [
+                "MANA_COST",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 22001,
+              "roleEn": "Ranged Burst",
+              "roleEs": "Burst Rango",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Axe + Hammer + Boomerang",
+          "nameEs": "Meta Historia: Hacha + Martillo + Boomerang",
+          "noteEn": "Smooth campaign clear: Monster Axe shreds mobs, Battle Hammer crushes bosses, Battlerangs handle ranged enemies.",
+          "noteEs": "Super comoda en campana: Monster Axe barre grupos, Battle Hammer baja jefes y Battlerangs limpia a distancia.",
+          "slots": [
+            {
+              "weaponId": 11003,
+              "roleEn": "Melee Clear",
+              "roleEs": "Clear Melee",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 11504,
+              "roleEn": "Bosses / Elites",
+              "roleEs": "Elites / Bosses",
+              "mods": [
+                "DAMAGE",
+                "MANA_COST"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 22002,
+              "roleEn": "Ranged Clear",
+              "roleEs": "Clear Rango",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    },
+    "Ranger": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Long Bow + Short Bow + Speed",
+          "nameEs": "Meta UR: Long Bow + Short Bow + Speed",
+          "noteEn": "Best of both worlds: Long Bow pierces mobs & bats safely, Scaling Short Bow melts bosses, Speed Scroll buffs the team.",
+          "noteEs": "Lo mejor de ambos: Long Bow perfora hordas y murcielagos seguro, Short Bow (+5 proj) derrite jefes y Speed Scroll buffea al grupo.",
+          "slots": [
+            {
+              "weaponId": 16003,
+              "roleEn": "Mobbing / Safe Range",
+              "roleEs": "Mobbing / Seguro",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "PIERCE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 16001,
+              "roleEn": "Boss Melt (+5 Proj)",
+              "roleEs": "Boss Melt (+5 Proj)",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Team Speed / Kite",
+              "roleEs": "Buff Vel. / Kiting",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Safe Team Utility (Double Scroll)",
+          "nameEs": "Alternativa: Seguro + Cura de Equipo",
+          "noteEn": "Classic safe high-floor build: Long Bow for consistent DPS plus both Speed and Heal Scrolls for the squad.",
+          "noteEs": "Clasica y muy segura para pisos altos en grupo: Long Bow para DPS constante mas Speed y Heal Scroll para salvar al equipo.",
+          "slots": [
+            {
+              "weaponId": 16003,
+              "roleEn": "Main Piercing DPS",
+              "roleEs": "DPS Principal",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Speed Buff",
+              "roleEs": "Buff Velocidad",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 24003,
+              "roleEn": "Emergency Heal",
+              "roleEs": "Cura Emergencia",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Team Kiter / Support Scrolls",
+          "nameEs": "Soporte / Kiter de Equipo",
+          "noteEn": "Ranger kites instead of facetanking; keep Speed & Heal Scrolls rolling with Barrier + Cover for maximum survival.",
+          "noteEs": "Ranger kitea en vez de recibir de frente; mantene Speed y Heal Scroll activos con Barrier + Cover para no morir nunca.",
+          "slots": [
+            {
+              "weaponId": 16003,
+              "roleEn": "Safe Poke",
+              "roleEs": "Poke Seguro",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "PIERCE"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Group Speed",
+              "roleEs": "Velocidad Grupo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 24003,
+              "roleEn": "AoE Healing",
+              "roleEs": "Curacion AoE",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Speed Bow Rush",
+          "nameEs": "Meta Historia: Arco + Speed Scroll",
+          "noteEn": "Zoom through story floors with Speed Scroll + Acceleration while Long Bow pierces corridors and Short Bow melts bosses.",
+          "noteEs": "Cruza pisos volando con Speed Scroll + Acceleration mientras Long Bow limpia pasillos y Short Bow baja jefes.",
+          "slots": [
+            {
+              "weaponId": 16003,
+              "roleEn": "Corridor Clear",
+              "roleEs": "Clear Pasillos",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "PIERCE"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Map Rush",
+              "roleEs": "Rush Mapas",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 16001,
+              "roleEn": "Bosses",
+              "roleEs": "Bosses",
+              "mods": [
+                "DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    },
+    "Sorcerer": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Blast + Arc + Shockwave Book",
+          "nameEs": "Meta UR: Blast + Arc + Shockwave Book",
+          "noteEn": "Top Sorcerer DPS: Scaling Blast Staff (+5 proj) nukes hard, Arc Staff gives safe mobility, Shockwave Book clears crowds cleanly.",
+          "noteEs": "Maximo DPS del Sorcerer: Blast Staff (+5 proj) pega fortisimo, Arc Staff da casteo rapido/seguro y Shockwave Book limpia sin tapar pantalla.",
+          "slots": [
+            {
+              "weaponId": 18502,
+              "roleEn": "Burst +5 Proj",
+              "roleEs": "Burst +5 Proj",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 18501,
+              "roleEn": "Fast / Safe Cast",
+              "roleEs": "Casteo Rapido",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "PIERCE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 19502,
+              "roleEn": "Clean AoE / CC",
+              "roleEs": "AoE / Control",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Hybrid DPS + Team Heal",
+          "nameEs": "Alternativa: DPS + Cura de Equipo",
+          "noteEn": "Highly valued in UR squads: keep top Blast + Shockwave damage while backing up your healer with Heal Scroll.",
+          "noteEs": "Muy valorada en grupos de UR: mantenes el dano de Blast + Shockwave y ayudas a curar al equipo con Heal Scroll.",
+          "slots": [
+            {
+              "weaponId": 18502,
+              "roleEn": "Main Burst",
+              "roleEs": "Burst Principal",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 19502,
+              "roleEn": "AoE / Pierce",
+              "roleEs": "Clear / Perforar",
+              "mods": [
+                "MANA_COST",
+                "PIERCE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 24003,
+              "roleEn": "Team AoE Heal",
+              "roleEs": "Cura AoE Grupo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR Support / Healer (75 Clockwork)",
+          "nameEs": "Meta UR Support / Healer (75 Clockwork)",
+          "noteEn": "With 75 Clockwork, spam Heal Scroll and Speed Scroll non-stop while pushing packs away with Shockwave Book.",
+          "noteEs": "Con 75 Clockwork spameas Heal Scroll y Speed Scroll sin parar mientras frenas oleadas con Shockwave Book.",
+          "slots": [
+            {
+              "weaponId": 19502,
+              "roleEn": "Crowd Control",
+              "roleEs": "Control / Empuje",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 24003,
+              "roleEn": "AoE Heal Spam",
+              "roleEs": "Curacion AoE",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Speed Buff",
+              "roleEs": "Buff Velocidad",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Electric Clear",
+          "nameEs": "Meta Historia: Clear Electrico",
+          "noteEn": "Blazing fast campaign clear with Blast Staff + Shockwave Book and Speed Scroll for map movement.",
+          "noteEs": "Limpieza rapidisima en campana con Blast Staff + Shockwave Book y Speed Scroll para moverte volando.",
+          "slots": [
+            {
+              "weaponId": 18502,
+              "roleEn": "Clear / Bosses",
+              "roleEs": "Clear / Bosses",
+              "mods": [
+                "DAMAGE",
+                "SCALING"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 19502,
+              "roleEn": "Room Clear",
+              "roleEs": "Clear Salas",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 24001,
+              "roleEn": "Mobility",
+              "roleEs": "Movilidad",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "ACCELERATION"
+            }
+          ]
+        }
+      ]
+    },
+    "Battle Chef": {
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR Support/Tank: Knife + Dual Pots",
+          "nameEs": "Meta UR Support/Tank: Cuchillo + 2 Ollas",
+          "noteEn": "#1 UR support (75 HP / 60-75 Cooking): Butcher's Knife flinches mobs fast while both Pots flood the floor with heals & buffs.",
+          "noteEs": "El mejor soporte de UR (75 HP / 60-75 Cooking): Butcher's Knife frena bichos por velocidad y las 2 ollas llenan el piso de comida y buffs.",
+          "slots": [
+            {
+              "weaponId": 15001,
+              "roleEn": "Fast Flinch / Procs",
+              "roleEs": "Flinch / Procs",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 15501,
+              "roleEn": "Team Healing",
+              "roleEs": "Curacion Equipo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 15502,
+              "roleEn": "Team Buffs",
+              "roleEs": "Buffs Equipo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Heavy CC Tank (Pan + Dual Pots)",
+          "nameEs": "Alternativa: Tank CC (Sarten + 2 Ollas)",
+          "noteEn": "Swap Butcher's Knife for Heavy Pan with Chilling when your squad needs extra crowd control on high floors.",
+          "noteEs": "Cambia el cuchillo por Heavy Pan con Escarcha si tu grupo necesita todavia mas control de masas en pisos altos.",
+          "slots": [
+            {
+              "weaponId": 14003,
+              "roleEn": "Chilling CC",
+              "roleEs": "CC Escarcha",
+              "mods": [
+                "MANA_COST",
+                "CHILLING"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 15501,
+              "roleEn": "Team Healing",
+              "roleEs": "Curacion Equipo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 15502,
+              "roleEn": "Team Buffs",
+              "roleEs": "Buffs Equipo",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Offensive Chef: Knife + Bacon Beater + Buff Pot",
+          "nameEs": "Chef Ofensivo: Cuchillo + Bacon Beater + Buff Pot",
+          "noteEn": "Keep Buff Cooking Pot uptime 100% and shred targets with Butcher's Knife + Bacon Beater.",
+          "noteEs": "Mantene siempre los buffs de Buff Cooking Pot y pega fuerte con Butcher's Knife + Bacon Beater.",
+          "slots": [
+            {
+              "weaponId": 15001,
+              "roleEn": "Fast Melee DPS",
+              "roleEs": "DPS Rapido",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 15003,
+              "roleEn": "Melee Burst",
+              "roleEs": "Burst Melee",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 15502,
+              "roleEn": "Damage Buffs",
+              "roleEs": "Buffs Dano",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Knife + Dual Pots",
+          "nameEs": "Meta Historia: Cuchillo + 2 Ollas",
+          "noteEn": "Unkillable while rushing story maps: fast Butcher's Knife clear backed by infinite buffs and food.",
+          "noteEs": "Imposible morir mientras rusheas historia: limpieza veloz con Butcher's Knife y comida/buffs infinitos.",
+          "slots": [
+            {
+              "weaponId": 15001,
+              "roleEn": "Fast Clear",
+              "roleEs": "Clear Veloz",
+              "mods": [
+                "MANA_COST",
+                "ATKSPD"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 15502,
+              "roleEn": "Speed / Buffs",
+              "roleEs": "Buffs / Vel.",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 15501,
+              "roleEn": "Infinite Sustain",
+              "roleEs": "Curacion Infinita",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    },
+    "Vampire Hunter": {
+      "ultimate_dps": [
+        {
+          "rank": 1,
+          "nameEn": "Meta UR: Heavy Crossbow + Napalm + Garlic",
+          "nameEs": "Meta UR: Heavy Crossbow + Napalm + Garlic",
+          "noteEn": "Most balanced UR loadout: Garlic keeps packs off you, Firebombs root & burn zones, Heavy Crossbow pierces lines.",
+          "noteEs": "La mas balanceada de UR: Garlic aleja hordas, Napalm frena y quema zonas y Heavy Crossbow atraviesa filas enteras.",
+          "slots": [
+            {
+              "weaponId": 16503,
+              "roleEn": "Piercing DPS",
+              "roleEs": "DPS Perforante",
+              "mods": [
+                "PIERCE",
+                "POISON"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 17503,
+              "roleEn": "Root + DoT Zone",
+              "roleEs": "Zona Root + DoT",
+              "mods": [
+                "ROOT",
+                "POISON"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 17501,
+              "roleEn": "Safety / CC",
+              "roleEs": "Control / Espacio",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "nameEn": "Double Napalm Max AoE",
+          "nameEs": "Alternativa: Doble Napalm (Maximo AoE)",
+          "noteEn": "Most popular pure-AoE setup: cycle two Firebombs nonstop while firing Heavy Crossbow through rooted crowds.",
+          "noteEs": "La favorita para derretir oleadas masivas rotando dos Firebombs sin enfriamiento mientras perforas con Heavy Crossbow.",
+          "slots": [
+            {
+              "weaponId": 16503,
+              "roleEn": "Main DPS",
+              "roleEs": "DPS Principal",
+              "mods": [
+                "CHARGE_DAMAGE",
+                "PIERCE"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 17503,
+              "roleEn": "Zone 1 (Root)",
+              "roleEs": "Zona 1 (Root)",
+              "mods": [
+                "ROOT",
+                "POISON"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 17503,
+              "roleEn": "Zone 2 (Spam)",
+              "roleEs": "Zona 2 (Spam)",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "BARRIER"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "nameEn": "UR55 Proven: Heavy + Mines + Garlic",
+          "nameEs": "Alternativa UR55: Heavy + Mines + Garlic",
+          "noteEn": "Cleared Ultimate Floor 55: deadly in tight choke points where enemies trigger stacked Mines.",
+          "noteEs": "Probada hasta Piso 55 de UR: letal en pasillos cerrados donde los enemigos pisan todas las minas.",
+          "slots": [
+            {
+              "weaponId": 16503,
+              "roleEn": "Piercing DPS",
+              "roleEs": "DPS Principal",
+              "mods": [
+                "PIERCE",
+                "POISON"
+              ],
+              "legendary": "BUSTER_GENERATOR"
+            },
+            {
+              "weaponId": 17502,
+              "roleEn": "Burst Traps",
+              "roleEs": "Trampas Burst",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "APTITUDE"
+            },
+            {
+              "weaponId": 17501,
+              "roleEn": "Crowd Control",
+              "roleEs": "CC / Espacio",
+              "mods": [
+                "ROOT",
+                "CHILLING"
+              ],
+              "legendary": "COVER"
+            }
+          ]
+        }
+      ],
+      "ultimate_tank": [
+        {
+          "rank": 1,
+          "nameEn": "Zone Lockdown & CC",
+          "nameEs": "Control de Zona / CC",
+          "noteEn": "VH controls rooms rather than facetanking: Garlic + Firebombs lock enemies down while Barrier + Cover keep you safe.",
+          "noteEs": "VH controla salas en vez de tanquear de frente: Garlic + Napalm paralizan todo mientras Barrier + Cover te protegen.",
+          "slots": [
+            {
+              "weaponId": 17501,
+              "roleEn": "Primary CC",
+              "roleEs": "CC Principal",
+              "mods": [
+                "ROOT",
+                "CHILLING"
+              ],
+              "legendary": "BARRIER"
+            },
+            {
+              "weaponId": 17503,
+              "roleEn": "Root Zone",
+              "roleEs": "Zona Root",
+              "mods": [
+                "ROOT",
+                "POISON"
+              ],
+              "legendary": "COVER"
+            },
+            {
+              "weaponId": 16503,
+              "roleEn": "Safe Damage",
+              "roleEs": "Dano Seguro",
+              "mods": [
+                "PIERCE",
+                "POISON"
+              ],
+              "legendary": "STAMINA"
+            }
+          ]
+        }
+      ],
+      "leveling": [
+        {
+          "rank": 1,
+          "nameEn": "Meta Story: Crossbow + Napalm Rush",
+          "nameEs": "Meta Historia: Clear Rapido",
+          "noteEn": "Piercing Heavy Crossbow clears corridors, Firebombs wipe rooms, Dual Crossbows shred bosses.",
+          "noteEs": "Heavy Crossbow limpia pasillos, Firebombs barre salas y Dual Crossbows derrite jefes rapido.",
+          "slots": [
+            {
+              "weaponId": 16503,
+              "roleEn": "Corridor Clear",
+              "roleEs": "Clear Pasillos",
+              "mods": [
+                "PIERCE",
+                "POISON"
+              ],
+              "legendary": "BRAIN_TRUST"
+            },
+            {
+              "weaponId": 17503,
+              "roleEn": "Rooms / Elites",
+              "roleEs": "Salas / Elites",
+              "mods": [
+                "MANA_COST",
+                "COOLDOWN_REDUC"
+              ],
+              "legendary": "ACCELERATION"
+            },
+            {
+              "weaponId": 16502,
+              "roleEn": "Boss Minigun",
+              "roleEs": "Bosses Minigun",
+              "mods": [
+                "MANA_COST",
+                "DAMAGE"
+              ],
+              "legendary": "APTITUDE"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

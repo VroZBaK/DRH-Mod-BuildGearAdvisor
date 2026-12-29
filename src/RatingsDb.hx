@@ -71,11 +71,50 @@ class LegendaryRule {
 	}
 }
 
+class BuildSlot {
+	public var weaponId:Int;
+	public var roleEn:String;
+	public var roleEs:String;
+	public var modA:String;
+	public var modB:String;
+	public var legendary:String;
+
+	public function new(weaponId:Int, roleEn:String, roleEs:String, modA:String, modB:String, legendary:String) {
+		this.weaponId = weaponId;
+		this.roleEn = roleEn;
+		this.roleEs = roleEs;
+		this.modA = modA;
+		this.modB = modB;
+		this.legendary = legendary;
+	}
+}
+
+class HeroBuild {
+	public var rank:Int;
+	public var nameEn:String;
+	public var nameEs:String;
+	public var noteEn:String;
+	public var noteEs:String;
+	public var slots:Array<BuildSlot>;
+
+	public function new(rank:Int, nameEn:String, nameEs:String, noteEn:String, noteEs:String, slots:Array<BuildSlot>) {
+		this.rank = rank;
+		this.nameEn = nameEn;
+		this.nameEs = nameEs;
+		this.noteEn = noteEn;
+		this.noteEs = noteEs;
+		this.slots = slots;
+	}
+}
+
 class RatingsDb {
 	public var weapons:Map<Int, WeaponRule> = new Map();
 	public var legendaries:Map<String, LegendaryRule> = new Map();
+	public var buildsByHero:Map<String, Map<String, Array<HeroBuild>>> = new Map();
+	public var heroNames:Array<String> = [];
 	public var defaultLegendaryTier:String = "B";
 	public var loadedCount:Int = 0;
+	public var loadedBuildsCount:Int = 0;
 
 	public function new() {}
 
@@ -203,7 +242,62 @@ class RatingsDb {
 					loadedCount++;
 				}
 			}
-			log("loaded " + loadedCount + " weapons from ratings.json");
+
+			var buildsBlock:Dynamic = Reflect.field(parsed, "builds");
+			if (buildsBlock != null) {
+				for (heroKey in Reflect.fields(buildsBlock)) {
+					var profObj:Dynamic = Reflect.field(buildsBlock, heroKey);
+					if (profObj == null)
+						continue;
+					var profMap:Map<String, Array<HeroBuild>> = new Map();
+					for (pk in Reflect.fields(profObj)) {
+						var arr:Array<Dynamic> = Reflect.field(profObj, pk);
+						if (arr == null)
+							continue;
+						var list:Array<HeroBuild> = [];
+						for (item in arr) {
+							if (item == null)
+								continue;
+							var rk:Dynamic = Reflect.field(item, "rank");
+							var nEn:Dynamic = Reflect.field(item, "nameEn");
+							var nEs:Dynamic = Reflect.field(item, "nameEs");
+							var ntEn:Dynamic = Reflect.field(item, "noteEn");
+							var ntEs:Dynamic = Reflect.field(item, "noteEs");
+							var rawSlots:Array<Dynamic> = Reflect.field(item, "slots");
+							var slots:Array<BuildSlot> = [];
+							if (rawSlots != null) {
+								for (sl in rawSlots) {
+									if (sl == null)
+										continue;
+									var wid:Dynamic = Reflect.field(sl, "weaponId");
+									var mods:Array<Dynamic> = Reflect.field(sl, "mods");
+									if (wid == null || mods == null || mods.length < 2)
+										continue;
+									var rEn:Dynamic = Reflect.field(sl, "roleEn");
+									var rEs:Dynamic = Reflect.field(sl, "roleEs");
+									var leg:Dynamic = Reflect.field(sl, "legendary");
+									slots.push(new BuildSlot(Std.int(wid), rEn != null ? Std.string(rEn) : "", rEs != null ? Std.string(rEs) : "",
+										normalizeMod(Std.string(mods[0])), normalizeMod(Std.string(mods[1])),
+										leg != null ? normalizeKey(Std.string(leg)) : ""));
+								}
+							}
+							if (slots.length > 0) {
+								list.push(new HeroBuild(rk != null ? Std.int(rk) : 1, nEn != null ? Std.string(nEn) : "",
+									nEs != null ? Std.string(nEs) : "", ntEn != null ? Std.string(ntEn) : "", ntEs != null ? Std.string(ntEs) : "",
+									slots));
+								loadedBuildsCount++;
+							}
+						}
+						list.sort(function(a:HeroBuild, b:HeroBuild) return a.rank - b.rank);
+						profMap.set(pk, list);
+					}
+					buildsByHero.set(normalizeKey(heroKey), profMap);
+					heroNames.push(heroKey);
+				}
+				heroNames.sort(Reflect.compare);
+			}
+
+			log("loaded " + loadedCount + " weapons & " + loadedBuildsCount + " builds from ratings.json");
 		} catch (e:Dynamic) {
 			log("failed to parse ratings.json: " + e);
 		}
@@ -211,6 +305,18 @@ class RatingsDb {
 
 	public function getWeapon(id:Int):WeaponRule {
 		return weapons.get(id);
+	}
+
+	public function getBuilds(heroName:String, profile:String):Array<HeroBuild> {
+		var hk = normalizeKey(heroName);
+		if (!buildsByHero.exists(hk))
+			return [];
+		var pm = buildsByHero.get(hk);
+		if (pm.exists(profile))
+			return pm.get(profile);
+		if (pm.exists("ultimate_dps"))
+			return pm.get("ultimate_dps");
+		return [];
 	}
 
 	public function getLegendary(constant:String, displayName:String):LegendaryRule {

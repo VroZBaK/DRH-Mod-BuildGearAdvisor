@@ -11,23 +11,31 @@ import gameMasterDictionary.GMLegendaryModifier;
 import gameMasterDictionary.GMModifier;
 import gameMasterDictionary.GMWeaponItem;
 import mods.api.Context;
+import mods.api.Dictionaries;
 import mods.api.MenuButton;
 import mods.api.Mod;
 import mods.api.settings.Choice;
 import mods.api.settings.Flag;
 import mods.api.settings.KeyAction;
 import mods.weapon_evaluator.Evaluator;
+import mods.weapon_evaluator.LoadoutPlanner;
 import mods.weapon_evaluator.ShopCalendar;
+import mods.weapon_evaluator.ui.BuildsWindow;
 import mods.weapon_evaluator.ui.CalendarWindow;
 import mods.weapon_evaluator.ui.EvalPanel;
+import mods.weapon_evaluator.ui.IconLoader;
+import mods.weapon_evaluator.ui.PlannerWindow;
 import openfl.Vector;
 import openfl.display.DisplayObject;
 import openfl.display.DisplayObjectContainer;
 import openfl.display.Graphics;
 import openfl.display.Sprite;
 import openfl.events.Event;
+import openfl.events.MouseEvent;
 import openfl.geom.Rectangle;
 import openfl.text.TextField;
+import openfl.text.TextFieldAutoSize;
+import openfl.text.TextFormat;
 import town.InventoryTownSubState;
 import town.ShopTownSubState;
 import uI.inventory.UIInventoryItem;
@@ -76,6 +84,10 @@ class Main extends Mod {
 	var evaluator:Evaluator;
 	var shopCalendar:ShopCalendar;
 	var calendarWin:CalendarWindow;
+	var buildsWin:BuildsWindow;
+	var plannerWin:PlannerWindow;
+	var invBuildsBtn:Sprite;
+	var invBuildsLabel:TextField;
 	var menuBtn:MenuButton;
 
 	var marksLayer:Sprite;
@@ -136,16 +148,42 @@ class Main extends Mod {
 		marksLayer.mouseChildren = false;
 		ctx.overlay.addChild(marksLayer);
 
-		calendarWin = new CalendarWindow(null, function() refreshCalendarWindow(), function() cycleActiveProfile(), function() cycleCalendarWeapon());
+		calendarWin = new CalendarWindow(function() updateInvBuildsButton(), function() refreshCalendarWindow(), function() cycleActiveProfile(),
+			function() cycleCalendarWeapon(), function() openBuildsWindow());
 		ctx.overlay.addChild(calendarWin);
+
+		buildsWin = new BuildsWindow(function() updateInvBuildsButton(), function() cycleBuildsHero(), function() cycleActiveProfile(),
+			function() openPlannerWindow(buildsWin.selectedHero));
+		ctx.overlay.addChild(buildsWin);
+
+		plannerWin = new PlannerWindow(function() updateInvBuildsButton(), function() openBuildsWindow(plannerWin.selectedHero),
+			function() cyclePlannerHero(), function() cycleActiveProfile(), function() refreshPlannerWindow());
+		ctx.overlay.addChild(plannerWin);
+
+		invBuildsBtn = createInvBuildsButton();
+		invBuildsBtn.visible = false;
+		ctx.overlay.addChild(invBuildsBtn);
 
 		menuBtn = ctx.menuButton(function(s:Sprite) drawCalendarButtonIcon(s, notableTodayCount > 0), [MenuButton.TOWN]);
 		menuBtn.onPress(function() toggleCalendarWindow());
 
 		ctx.onKeyDown(function(code:UInt):Bool {
-			if (calendarWin != null && calendarWin.visible && code == 27) {
-				calendarWin.visible = false;
-				return true;
+			if (code == 27) {
+				if (plannerWin != null && plannerWin.visible) {
+					plannerWin.visible = false;
+					updateInvBuildsButton();
+					return true;
+				}
+				if (buildsWin != null && buildsWin.visible) {
+					buildsWin.visible = false;
+					updateInvBuildsButton();
+					return true;
+				}
+				if (calendarWin != null && calendarWin.visible) {
+					calendarWin.visible = false;
+					updateInvBuildsButton();
+					return true;
+				}
 			}
 			return false;
 		});
@@ -153,12 +191,24 @@ class Main extends Mod {
 		ctx.onTownEnter(function() {
 			refreshTodayAlert();
 		});
+		ctx.onTownExit(function() {
+			if (plannerWin != null)
+				plannerWin.visible = false;
+			if (buildsWin != null)
+				buildsWin.visible = false;
+			if (calendarWin != null)
+				calendarWin.visible = false;
+			if (invBuildsBtn != null)
+				invBuildsBtn.visible = false;
+		});
 
 		ctx.core.onStateEnter(function(_:StateMachine, state:State) {
 			if (Std.isOfType(state, ShopTownSubState))
 				shopState = state;
-			if (Std.isOfType(state, InventoryTownSubState))
+			if (Std.isOfType(state, InventoryTownSubState)) {
 				inventoryState = state;
+				updateInvBuildsButton();
+			}
 		});
 		ctx.core.onStateExit(function(_:StateMachine, state:State) {
 			if (state == shopState) {
@@ -167,6 +217,12 @@ class Main extends Mod {
 			}
 			if (state == inventoryState) {
 				inventoryState = null;
+				if (plannerWin != null)
+					plannerWin.visible = false;
+				if (buildsWin != null)
+					buildsWin.visible = false;
+				if (invBuildsBtn != null)
+					invBuildsBtn.visible = false;
 				clearMarksIfNeeded();
 			}
 		});
@@ -176,6 +232,7 @@ class Main extends Mod {
 	}
 
 	override public function ready(context:Context):Void {
+		IconLoader.initFromGameMaster(ctx.core.facade);
 		buildWeaponIndex();
 		shopCalendar.buildFromGameMaster(ctx.core.facade, familyByWeaponId, function(msg:String) ctx.log(msg));
 		refreshTodayAlert();
@@ -220,6 +277,10 @@ class Main extends Mod {
 			refreshTodayAlert();
 			if (calendarWin != null && calendarWin.visible)
 				refreshCalendarWindow();
+			if (buildsWin != null && buildsWin.visible)
+				refreshBuildsWindow();
+			if (plannerWin != null && plannerWin.visible)
+				refreshPlannerWindow();
 		});
 		compareFlag.onChange(function(v:Bool) showCompare = v);
 		marksFlag.onChange(function(v:Bool) {
@@ -232,8 +293,13 @@ class Main extends Mod {
 		debugFlag.onChange(function(v:Bool) debugIds = v);
 		langChoice.onChange(function(v:String) {
 			LocaleText.spanish = v == "es";
+			updateInvBuildsButton();
 			if (calendarWin != null && calendarWin.visible)
 				refreshCalendarWindow();
+			if (buildsWin != null && buildsWin.visible)
+				refreshBuildsWindow();
+			if (plannerWin != null && plannerWin.visible)
+				refreshPlannerWindow();
 		});
 
 		toggleKey.onPress(function() {
@@ -273,11 +339,278 @@ class Main extends Mod {
 	function toggleCalendarWindow():Void {
 		if (calendarWin == null)
 			return;
+		if (buildsWin != null)
+			buildsWin.visible = false;
+		if (plannerWin != null)
+			plannerWin.visible = false;
 		calendarWin.visible = !calendarWin.visible;
 		if (calendarWin.visible) {
 			refreshTodayAlert();
 			refreshCalendarWindow();
 		}
+		updateInvBuildsButton();
+	}
+
+	function createInvBuildsButton():Sprite {
+		var btn = new Sprite();
+		btn.buttonMode = true;
+		btn.mouseChildren = false;
+		btn.graphics.lineStyle(1.5, 0x4FC3F7, 0.9);
+		btn.graphics.beginFill(0x141B29, 0.95);
+		btn.graphics.drawRoundRect(0, 0, 180, 26, 6, 6);
+		btn.graphics.endFill();
+
+		invBuildsLabel = new TextField();
+		invBuildsLabel.selectable = false;
+		invBuildsLabel.mouseEnabled = false;
+		invBuildsLabel.autoSize = TextFieldAutoSize.LEFT;
+		invBuildsLabel.defaultTextFormat = new TextFormat("_sans", 11, 0x4FC3F7, true);
+		invBuildsLabel.text = LocaleText.t("Builds Guide", "Ver Builds");
+		invBuildsLabel.x = Math.round((180 - invBuildsLabel.width) / 2);
+		invBuildsLabel.y = Math.round((26 - invBuildsLabel.height) / 2);
+		btn.addChild(invBuildsLabel);
+
+		btn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) {
+			openBuildsWindow();
+		});
+		return btn;
+	}
+
+	function updateInvBuildsButton():Void {
+		if (invBuildsBtn == null)
+			return;
+		var show = inventoryState != null && !isPopupOpen() && (buildsWin == null || !buildsWin.visible)
+			&& (calendarWin == null || !calendarWin.visible) && (plannerWin == null || !plannerWin.visible);
+		invBuildsBtn.visible = show;
+		if (!show)
+			return;
+		var heroInfo = activeHeroAllowedWeapons();
+		var lbl = "Builds: " + (heroInfo.name != "All" ? heroInfo.name : "Meta");
+		if (invBuildsLabel != null && invBuildsLabel.text != lbl) {
+			invBuildsLabel.text = lbl;
+			invBuildsLabel.x = Math.round((180 - invBuildsLabel.width) / 2);
+		}
+		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
+		var vh = ctx.viewHeight > 0 ? ctx.viewHeight : 1080.0;
+		invBuildsBtn.x = Math.round((vw - 180) / 2);
+		invBuildsBtn.y = Math.round(vh - 36);
+	}
+
+	function openBuildsWindow(preferredHero:String = ""):Void {
+		if (buildsWin == null)
+			return;
+		if (calendarWin != null)
+			calendarWin.visible = false;
+		if (plannerWin != null)
+			plannerWin.visible = false;
+		if (preferredHero != "") {
+			buildsWin.selectedHero = preferredHero;
+		} else {
+			var heroInfo = activeHeroAllowedWeapons();
+			if (heroInfo.name != "" && heroInfo.name != "All")
+				buildsWin.selectedHero = heroInfo.name;
+			else if (buildsWin.selectedHero == "" && db.heroNames.length > 0)
+				buildsWin.selectedHero = db.heroNames[0];
+		}
+		buildsWin.visible = true;
+		updateInvBuildsButton();
+		refreshBuildsWindow();
+	}
+
+	function openPlannerWindow(preferredHero:String = ""):Void {
+		if (plannerWin == null)
+			return;
+		if (calendarWin != null)
+			calendarWin.visible = false;
+		if (buildsWin != null)
+			buildsWin.visible = false;
+		if (preferredHero != "") {
+			plannerWin.selectedHero = preferredHero;
+		} else {
+			var heroInfo = activeHeroAllowedWeapons();
+			if (heroInfo.name != "" && heroInfo.name != "All")
+				plannerWin.selectedHero = heroInfo.name;
+			else if (plannerWin.selectedHero == "" && db.heroNames.length > 0)
+				plannerWin.selectedHero = db.heroNames[0];
+		}
+		plannerWin.page = 0;
+		plannerWin.visible = true;
+		updateInvBuildsButton();
+		refreshPlannerWindow();
+	}
+
+	function cyclePlannerHero():Void {
+		if (plannerWin == null || db.heroNames.length == 0)
+			return;
+		var idx = -1;
+		for (i in 0...db.heroNames.length) {
+			if (RatingsDb.normalizeKey(db.heroNames[i]) == RatingsDb.normalizeKey(plannerWin.selectedHero)) {
+				idx = i;
+				break;
+			}
+		}
+		plannerWin.selectedHero = db.heroNames[(idx + 1) % db.heroNames.length];
+		plannerWin.page = 0;
+		refreshPlannerWindow();
+	}
+
+	function refreshPlannerWindow():Void {
+		if (plannerWin == null)
+			return;
+		var hero = plannerWin.selectedHero != "" ? plannerWin.selectedHero : (db.heroNames.length > 0 ? db.heroNames[0] : "Pyromancer");
+		var isLeveling = (activeProfile == Evaluator.PROFILE_LEVELING);
+		var heroRes = allowedWeaponsForHeroName(hero);
+		var owned = collectInventoryCandidates(heroRes.allowed, heroRes.avatarId, activeProfile, isLeveling);
+		var shop = collectShopCandidates(heroRes.allowed, activeProfile, isLeveling);
+		var plans = isLeveling ? LoadoutPlanner.planLevelingLadder(hero, owned, shop, db,
+			plannerWin.invOnly) : LoadoutPlanner.planUltimate(hero, activeProfile, owned, shop, db, plannerWin.invOnly);
+		plannerWin.refresh(ctx, hero, activeProfile, plans, owned.length, shop.length);
+		fitAndCenterWindow(plannerWin, PlannerWindow.WIN_W, PlannerWindow.WIN_H);
+	}
+
+	function allowedWeaponsForHeroName(heroName:String):{avatarId:Int, allowed:Map<Int, Bool>} {
+		var facade = ctx.core.facade;
+		if (facade == null || facade.gameMaster == null || facade.gameMaster.heroById == null)
+			return {avatarId: 0, allowed: null};
+		var target = RatingsDb.normalizeKey(heroName);
+		var allowed:Map<Int, Bool> = null;
+		var matchedHeroId:Int = -1;
+		try {
+			var heroes:Array<Dynamic> = Dictionaries.values(facade.gameMaster.heroById);
+			for (raw in heroes) {
+				var h:GMHero = cast raw;
+				if (h == null || h.Name == null)
+					continue;
+				if (RatingsDb.normalizeKey(h.Name) == target || (h.Constant != null && RatingsDb.normalizeKey(h.Constant) == target)) {
+					matchedHeroId = cast h.Id;
+					if (h.AllowedWeapons != null) {
+						allowed = new Map();
+						for (wid in masterTypeByWeaponId.keys()) {
+							var mt = masterTypeByWeaponId.get(wid);
+							if (mt != null && Dictionaries.get(h.AllowedWeapons, mt) == true)
+								allowed.set(wid, true);
+						}
+					}
+					break;
+				}
+			}
+			var avatarId = 0;
+			if (matchedHeroId >= 0 && facade.dbAccountInfo != null && facade.dbAccountInfo.inventoryInfo != null) {
+				var it:Dynamic = facade.dbAccountInfo.inventoryInfo.avatars.iterator();
+				while (it.hasNext()) {
+					var av:AvatarInfo = it.next();
+					if (av != null && (cast av.avatarType : Int) == matchedHeroId) {
+						avatarId = cast av.id;
+						break;
+					}
+				}
+			}
+			return {avatarId: avatarId, allowed: allowed};
+		} catch (e:Dynamic) {
+			logOnce("planner_hero_allowed", "cannot resolve allowed weapons for " + heroName + ": " + e);
+			return {avatarId: 0, allowed: null};
+		}
+	}
+
+	function collectInventoryCandidates(allowed:Map<Int, Bool>, heroAvatarId:Int, profile:String, isLeveling:Bool):Array<PlannerCandidate> {
+		var out:Array<PlannerCandidate> = [];
+		var facade = ctx.core.facade;
+		if (facade == null || facade.dbAccountInfo == null || facade.dbAccountInfo.inventoryInfo == null)
+			return out;
+		try {
+			var allItems:Array<Dynamic> = facade.dbAccountInfo.inventoryInfo.items.toArray();
+			for (raw in allItems) {
+				if (raw == null || !Std.isOfType(raw, ItemInfo))
+					continue;
+				var item:ItemInfo = cast raw;
+				if (item.gmWeaponItem == null)
+					continue;
+				var wid:Int = cast item.gmWeaponItem.Id;
+				if (allowed != null && !allowed.exists(wid))
+					continue;
+				var regular = extractItemMods(item);
+				var leg = extractItemLegendary(item);
+				var lvl:Int = cast item.requiredLevel;
+				var pwr:Int = cast item.power;
+				var rarStr = (item.rarity != null && item.rarity.Constant != null) ? item.rarity.Constant.toUpperCase() : "";
+				var isLeg = (rarStr == "LEGENDARY") || (leg != null);
+				// In Ultimate mode, focus on Legendaries (plus high-level Rares as fallback)
+				if (!isLeveling && !isLeg && lvl < 70)
+					continue;
+
+				var ev = evaluator.evaluate(wid, regular, leg, profile, lvl);
+				var eff = isLeveling ? LoadoutPlanner.levelingEffectiveScore(ev, db, wid, lvl, pwr, isLeg,
+					true) : LoadoutPlanner.ultimateEffectiveScore(ev, lvl, pwr, isLeg, true, 0);
+				var isEq = (heroAvatarId > 0 && (cast item.avatarId : Int) == heroAvatarId);
+				var wName = familyByWeaponId.exists(wid) ? familyByWeaponId.get(wid) : ("Weapon #" + wid);
+				out.push(new PlannerCandidate("inv:" + Std.string(item.databaseId), wid, wName, isEq ? "EQ" : "INV", "", false, lvl, pwr, 0, "BASIC",
+					isLeg, rarStr, regular, leg, ev, eff));
+			}
+		} catch (e:Dynamic) {
+			logOnce("planner_inv_scan", "cannot scan inventory for planner: " + e);
+		}
+		return out;
+	}
+
+	function collectShopCandidates(allowed:Map<Int, Bool>, profile:String, isLeveling:Bool):Array<PlannerCandidate> {
+		var out:Array<PlannerCandidate> = [];
+		if (shopCalendar == null)
+			return out;
+		for (o in shopCalendar.upcomingOffers) {
+			if (allowed != null && !allowed.exists(o.weaponId))
+				continue;
+			if (!isLeveling && !o.isLegendaryRarity)
+				continue;
+			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level);
+			var eff = isLeveling ? LoadoutPlanner.levelingEffectiveScore(ev, db, o.weaponId, o.level, o.power, o.isLegendaryRarity,
+				false) : LoadoutPlanner.ultimateEffectiveScore(ev, o.level, o.power, o.isLegendaryRarity, false, o.price);
+			out.push(new PlannerCandidate("shop:" + o.offerId + ":" + o.weaponId, o.weaponId, o.weaponName, "SHOP", o.dateLabel, o.isToday, o.level,
+				o.power, o.price, o.currency, o.isLegendaryRarity, o.rarity, o.regularMods, o.legendaryMod, ev, eff));
+		}
+		return out;
+	}
+
+	function cycleBuildsHero():Void {
+		if (buildsWin == null || db.heroNames.length == 0)
+			return;
+		var idx = -1;
+		for (i in 0...db.heroNames.length) {
+			if (RatingsDb.normalizeKey(db.heroNames[i]) == RatingsDb.normalizeKey(buildsWin.selectedHero)) {
+				idx = i;
+				break;
+			}
+		}
+		buildsWin.selectedHero = db.heroNames[(idx + 1) % db.heroNames.length];
+		refreshBuildsWindow();
+	}
+
+	function refreshBuildsWindow():Void {
+		if (buildsWin == null)
+			return;
+		var hero = buildsWin.selectedHero != "" ? buildsWin.selectedHero : (db.heroNames.length > 0 ? db.heroNames[0] : "Pyromancer");
+		var heroInfo = activeHeroAllowedWeapons();
+		var eqSet:Map<Int, Bool> = new Map();
+		if (heroInfo.avatarId > 0 && RatingsDb.normalizeKey(heroInfo.name) == RatingsDb.normalizeKey(hero)) {
+			for (eq in getEquippedWeapons(heroInfo.avatarId))
+				eqSet.set(eq.id, true);
+		}
+		var list = db.getBuilds(hero, activeProfile);
+		buildsWin.refresh(ctx, hero, activeProfile, list, familyByWeaponId, db, eqSet);
+		fitAndCenterWindow(buildsWin, BuildsWindow.WIN_W, BuildsWindow.WIN_H);
+	}
+
+	function fitAndCenterWindow(win:Sprite, winW:Float, winH:Float):Void {
+		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
+		var vh = ctx.viewHeight > 0 ? ctx.viewHeight : 1080.0;
+		var scaleX = (vw - 24.0) / winW;
+		var scaleY = (vh - 24.0) / winH;
+		var sc = Math.min(1.0, Math.min(scaleX, scaleY));
+		if (sc < 0.5)
+			sc = 0.5;
+		win.scaleX = sc;
+		win.scaleY = sc;
+		win.x = Math.round((vw - winW * sc) / 2);
+		win.y = Math.round((vh - winH * sc) / 2);
 	}
 
 	function cycleCalendarWeapon():Void {
@@ -316,11 +649,9 @@ class Main extends Mod {
 			calendarWin.upgradesOnly, eqMaps.scores, eqMaps.powers);
 		var wepLabel = calendarWin.filterWeaponId > 0
 			&& familyByWeaponId.exists(calendarWin.filterWeaponId) ? familyByWeaponId.get(calendarWin.filterWeaponId) : "";
-		calendarWin.refresh(list, heroInfo.name, wepLabel, activeProfile, notableTodayCount);
-		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
-		var vh = ctx.viewHeight > 0 ? ctx.viewHeight : 1080.0;
-		calendarWin.x = Math.round((vw - CalendarWindow.WIN_W) / 2);
-		calendarWin.y = Math.round((vh - CalendarWindow.WIN_H) / 2);
+		var selRule = calendarWin.filterWeaponId > 0 ? db.getWeapon(calendarWin.filterWeaponId) : null;
+		calendarWin.refresh(ctx, list, heroInfo.name, wepLabel, activeProfile, notableTodayCount, selRule);
+		fitAndCenterWindow(calendarWin, CalendarWindow.WIN_W, CalendarWindow.WIN_H);
 	}
 
 	function buildEquippedScoreMaps(avatarId:Int):{scores:Map<Int, Int>, powers:Map<Int, Int>} {
@@ -371,13 +702,13 @@ class Main extends Mod {
 				var av:AvatarInfo = it.next();
 				if (av == null || (cast av.id : Int) != activeId)
 					continue;
-				var hero:GMHero = facade.gameMaster.heroById.itemFor(av.avatarType);
+				var hero:GMHero = Dictionaries.get(facade.gameMaster.heroById, av.avatarType);
 				if (hero == null || hero.AllowedWeapons == null)
 					break;
 				var allowed:Map<Int, Bool> = new Map();
 				for (wid in masterTypeByWeaponId.keys()) {
 					var mt = masterTypeByWeaponId.get(wid);
-					if (mt != null && hero.AllowedWeapons.itemFor(mt) == true)
+					if (mt != null && Dictionaries.get(hero.AllowedWeapons, mt) == true)
 						allowed.set(wid, true);
 				}
 				return {avatarId: activeId, name: hero.Name, allowed: allowed};
@@ -483,6 +814,14 @@ class Main extends Mod {
 		LocaleText.langKeyLabel = langKey != null ? langKey.label : "";
 		LocaleText.profileKeyLabel = profileKey != null ? profileKey.label : "";
 
+		var modalOpen = (calendarWin != null && calendarWin.visible) || (buildsWin != null && buildsWin.visible)
+			|| (plannerWin != null && plannerWin.visible);
+		if (modalOpen) {
+			for (p in panels)
+				p.visible = false;
+			return;
+		}
+
 		var stage = ctx.overlay.stage;
 		var tooltips:Array<UIWeaponTooltip> = [];
 		if (stage != null)
@@ -511,8 +850,10 @@ class Main extends Mod {
 			panels[i].visible = false;
 
 		if (inTown && inShopOrInv) {
-			if (frameCount % MARKS_INTERVAL == 0)
+			if (frameCount % MARKS_INTERVAL == 0) {
 				redrawSlotMarks();
+				updateInvBuildsButton();
+			}
 		} else {
 			clearMarksIfNeeded();
 		}
@@ -571,9 +912,10 @@ class Main extends Mod {
 		var label:TextField = Reflect.field(tooltip, "mNameLabel");
 		var titleText = label != null ? label.text : "";
 		var id = resolveWeaponId(titleText);
-		if (id < 0)
-			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", "",
-				"", false, false, []);
+		if (id < 0) {
+			var unk = LocaleText.t("Weapon not recognised", "Arma no reconocida");
+			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, unk, unk, [], "", [], "", "", "", "", false, false, []);
+		}
 
 		var modList:Vector<UIModifier> = Reflect.field(tooltip, "mModifiersList");
 		var regular = extractRegularMods(modList);
@@ -587,9 +929,10 @@ class Main extends Mod {
 
 	function evaluateShopOffer(offer:UIShopWeaponOffer):EvalResult {
 		var gmItem:GMWeaponItem = Reflect.field(offer, "mGMWeaponItem");
-		if (gmItem == null)
-			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", "",
-				"", false, false, []);
+		if (gmItem == null) {
+			var unk = LocaleText.t("Weapon not recognised", "Arma no reconocida");
+			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, unk, unk, [], "", [], "", "", "", "", false, false, []);
+		}
 		var id:Int = cast gmItem.Id;
 		var modList:Vector<UIModifier> = Reflect.field(offer, "mUIModifierList");
 		var regular = extractRegularMods(modList);
@@ -613,31 +956,41 @@ class Main extends Mod {
 			var expensive = cardPrice >= 100000 || (cardPrice < 0 && best.offer.price >= 100000);
 			if (res.score >= 78) {
 				res.shopForecastBest = true;
-				res.shopForecastLine = LocaleText.t("Shop: BEST UPCOMING (worth buying!)", "Tienda: MEJOR FUTURA (vale la pena!)");
+				res.shopForecastLine = LocaleText.t("Shop: Best upcoming roll of this weapon. Worth buying!",
+					"Tienda: Es la mejor variante que saldra en tienda. Vale la pena!");
 			} else if (res.score >= 68 && !expensive) {
 				res.shopForecastBest = true;
-				res.shopForecastLine = LocaleText.t("Shop: Best upcoming (good value)", "Tienda: Mejor futura (buen precio/roll)");
+				res.shopForecastLine = LocaleText.t("Shop: Best upcoming roll of this weapon (good value).",
+					"Tienda: Es la mejor variante que saldra en tienda (buen precio/roll).");
 			} else if (res.score >= 68) {
 				res.shopForecastBest = false;
-				res.shopForecastLine = LocaleText.t("Shop: Best upcoming, but pricey for ", "Tienda: Mejor futura, pero cara para ") + res.score
-					+ "/100";
+				res.shopForecastLine = LocaleText.t("Shop: Best upcoming roll, but too pricey for " + res.score + "/100.",
+					"Tienda: Es la mejor que saldra, pero cara para " + res.score + "/100.");
 			} else {
 				res.shopForecastBest = false;
-				res.shopForecastLine = LocaleText.t("Shop: Best upcoming, but weak roll (skip)", "Tienda: Mejor futura, pero roll flojo (saltar)");
+				res.shopForecastLine = LocaleText.t("Shop: Best upcoming roll, but too weak to buy (skip).",
+					"Tienda: Es la mejor que saldra, pero su roll es flojo (saltar).");
 			}
 		} else if (best.eval.score > res.score) {
 			res.shopForecastBest = false;
-			if (best.eval.score >= 74) {
-				res.shopForecastLine = LocaleText.t("Upcoming: Better ", "Tienda futura: Mejor ") + best.eval.score + "/100 [" + best.eval.tier
-					+ "] on " + best.offer.dateLabel + " (" + bestPriceStr + ")";
+			if (best.offer.isToday) {
+				res.shopForecastLine = LocaleText.t("Shop today: A better roll is on sale right now (" + best.eval.score + "/100 [" + best.eval.tier
+					+ "], " + bestPriceStr + ").", "Tienda hoy: Hay una variante mejor a la venta ahora (" + best.eval.score + "/100 ["
+					+ best.eval.tier + "], " + bestPriceStr + ").");
+			} else if (best.eval.score >= 74) {
+				res.shopForecastLine = LocaleText.t("Upcoming shop: A better roll appears on " + best.offer.dateLabel + " (" + best.eval.score
+					+ "/100 [" + best.eval.tier + "], " + bestPriceStr + ").", "Proxima tienda: Sale una variante mejor el " + best.offer.dateLabel
+					+ " (" + best.eval.score + "/100 [" + best.eval.tier + "], " + bestPriceStr + ").");
 			} else {
-				res.shopForecastLine = LocaleText.t("Upcoming: Best is only ", "Tienda futura: Mejor es solo ") + best.eval.score + "/100 ["
-					+ best.eval.tier + "] (" + best.offer.dateLabel + ", " + bestPriceStr + ")";
+				res.shopForecastLine = LocaleText.t("Upcoming shop: Best coming is only " + best.eval.score + "/100 [" + best.eval.tier + "] on "
+					+ best.offer.dateLabel + " (" + bestPriceStr + ").", "Proxima tienda: La mejor que sale es solo " + best.eval.score + "/100 ["
+					+ best.eval.tier + "] el " + best.offer.dateLabel + " (" + bestPriceStr + ").");
 			}
 		} else {
 			res.shopForecastBest = false;
-			res.shopForecastLine = LocaleText.t("Upcoming: Best ", "Tienda futura: Mejor ") + best.eval.score + "/100 [" + best.eval.tier + "] ("
-				+ best.offer.dateLabel + ", " + bestPriceStr + ")";
+			res.shopForecastLine = LocaleText.t("Upcoming shop: No better roll coming (best is " + best.eval.score + "/100 [" + best.eval.tier
+				+ "] on " + best.offer.dateLabel + ").", "Proxima tienda: No sale ninguna variante mejor (max " + best.eval.score + "/100 ["
+				+ best.eval.tier + "] el " + best.offer.dateLabel + ").");
 		}
 		return res;
 	}
@@ -656,8 +1009,7 @@ class Main extends Mod {
 		var regular = extractItemMods(item);
 		var legendary = extractItemLegendary(item);
 		var power:Int = cast item.power;
-		var lvl:Dynamic = Reflect.field(item, "level");
-		var level:Int = lvl != null ? Std.int(lvl) : -1;
+		var level:Int = cast item.requiredLevel;
 		return attachComparisons(evaluator.evaluate(id, regular, legendary, activeProfile, level), id, power, buildModSignature(regular, legendary));
 	}
 
@@ -738,8 +1090,8 @@ class Main extends Mod {
 			var legId:Dynamic = Reflect.field(item, "mLegendaryModifier");
 			if (legId == null || legId == 0)
 				return null;
-			var gmLeg:GMLegendaryModifier = ctx.core.facade.gameMaster.legendaryModifiersById.itemFor(legId);
-			return gmLeg != null ? modFromLegendary(gmLeg) : null;
+			var gmLeg:GMLegendaryModifier = Dictionaries.get(ctx.core.facade.gameMaster.legendaryModifiersById, legId);
+			return (gmLeg != null && gmLeg.Constant != null) ? modFromLegendary(gmLeg) : null;
 		} catch (e:Dynamic) {
 			logOnce("item_leg", "cannot read item legendary: " + e);
 			return null;
@@ -843,8 +1195,8 @@ class Main extends Mod {
 				var av:AvatarInfo = it.next();
 				if (av == null)
 					continue;
-				var hero:GMHero = facade.gameMaster.heroById.itemFor(av.avatarType);
-				if (hero == null || hero.AllowedWeapons == null || hero.AllowedWeapons.itemFor(mType) != true)
+				var hero:GMHero = Dictionaries.get(facade.gameMaster.heroById, av.avatarType);
+				if (hero == null || hero.AllowedWeapons == null || Dictionaries.get(hero.AllowedWeapons, mType) != true)
 					continue;
 				var aid:Int = cast av.id;
 				heroNameByAvatarId.set(aid, hero.Name);
@@ -881,8 +1233,7 @@ class Main extends Mod {
 				var id:Int = cast item.gmWeaponItem.Id;
 				var regular = extractItemMods(item);
 				var legendary = extractItemLegendary(item);
-				var lvl:Dynamic = Reflect.field(item, "level");
-				var level:Int = lvl != null ? Std.int(lvl) : -1;
+				var level:Int = cast item.requiredLevel;
 				var ev = evaluator.evaluate(id, regular, legendary, activeProfile, level);
 				var legConst = legendary != null ? RatingsDb.normalizeKey(legendary.constant) : "";
 				var legName = legendary != null ? legendary.shortLabel() : "";
@@ -948,8 +1299,7 @@ class Main extends Mod {
 				var fam = familyByWeaponId.get(id);
 				if (fam == null)
 					continue;
-				var lvl:Dynamic = Reflect.field(item, "level");
-				var level:Int = lvl != null ? Std.int(lvl) : -1;
+				var level:Int = cast item.requiredLevel;
 				var ev = evaluator.evaluate(id, extractItemMods(item), extractItemLegendary(item), activeProfile, level);
 				var composite = ev.score * 100000 + (cast item.power : Int);
 				countMap.set(fam, countMap.exists(fam) ? countMap.get(fam) + 1 : 1);
