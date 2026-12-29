@@ -1,15 +1,17 @@
 package mods.weapon_evaluator.ui;
 
+import mods.api.Context;
 import mods.weapon_evaluator.Evaluator;
 import mods.weapon_evaluator.LocaleText;
+import mods.weapon_evaluator.ui.IconLoader;
 import openfl.display.Sprite;
 import openfl.text.TextField;
 import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 
 class EvalPanel extends Sprite {
-	static inline final MIN_WIDTH = 276.0;
-	static inline final MAX_WIDTH = 340.0;
+	static inline final MIN_WIDTH = 286.0;
+	static inline final MAX_WIDTH = 360.0;
 	static inline final PAD = 10.0;
 
 	public var panelWidth:Float = MIN_WIDTH;
@@ -28,9 +30,10 @@ class EvalPanel extends Sprite {
 		addChild(content);
 	}
 
-	public function render(res:EvalResult, showCompare:Bool, showBreakdown:Bool):Void {
-		var sig = res.signature() + "|" + (showCompare ? "1" : "0") + "|" + (showBreakdown ? "1" : "0") + "|" + (LocaleText.spanish ? "es" : "en")
-			+ "|" + LocaleText.toggleKeyLabel + "|" + LocaleText.langKeyLabel + "|" + LocaleText.profileKeyLabel;
+	public function render(ctx:Context, res:EvalResult, showCompare:Bool, showBreakdown:Bool, showBis:Bool):Void {
+		var sig = res.signature() + "|" + (showCompare ? "1" : "0") + "|" + (showBreakdown ? "1" : "0") + "|" + (showBis ? "1" : "0") + "|"
+			+ (LocaleText.spanish ? "es" : "en") + "|" + LocaleText.toggleKeyLabel + "|" + LocaleText.langKeyLabel + "|"
+			+ LocaleText.profileKeyLabel;
 		if (sig == lastSignature)
 			return;
 		lastSignature = sig;
@@ -42,7 +45,7 @@ class EvalPanel extends Sprite {
 		var y:Float = PAD;
 		var maxW:Float = MIN_WIDTH - PAD * 2;
 
-		// Header: [Tier] Score/100 RollLabel   [SubRole] [Line Tier]
+		// Header: [Tier] Score/100 RollLabel  + real game modifier icons on the right
 		var tierPill = makePill(res.tier, accent, 0x10131A, 13, true);
 		tierPill.x = PAD;
 		tierPill.y = y;
@@ -57,7 +60,20 @@ class EvalPanel extends Sprite {
 
 		var headerRight = titleTf.x + titleTf.width;
 
-		// Right-aligned tags (Weapon Line Tier + Sub-role)
+		// Attach up to 3 real modifier icons inline on the header right
+		if (res.iconNames != null && res.iconNames.length > 0) {
+			var ix = headerRight + 10;
+			var count = res.iconNames.length > 3 ? 3 : res.iconNames.length;
+			for (i in 0...count) {
+				IconLoader.attachModifierIcon(ctx, res.iconNames[i], 18.0, content, ix, y);
+				ix += 21;
+			}
+			headerRight = ix;
+		}
+		if (headerRight - PAD > maxW)
+			maxW = headerRight - PAD;
+
+		// Pills row: Profile + Base Line Tier + Sub-Role + Rank
 		var tagRowX = PAD;
 		y += Math.max(tierPill.height, titleTf.height) + 5;
 
@@ -97,9 +113,6 @@ class EvalPanel extends Sprite {
 			maxW = tagRowX - PAD;
 		y += 22;
 
-		if (headerRight - PAD > maxW)
-			maxW = headerRight - PAD;
-
 		// Combo details line
 		if (res.comboLine != "") {
 			var comboTf = makeText(res.comboLine, 11, 0xE0E6ED, false);
@@ -108,7 +121,18 @@ class EvalPanel extends Sprite {
 			content.addChild(comboTf);
 			if (comboTf.width > maxW)
 				maxW = comboTf.width;
-			y += comboTf.height + 3;
+			y += comboTf.height + 2;
+		}
+
+		// Target BiS hint line (when weapon is not already #1 BiS)
+		if (showBis && res.bisHintLine != "") {
+			var bisTf = makeText(res.bisHintLine, 10, 0xFFCC80, false);
+			bisTf.x = PAD;
+			bisTf.y = y;
+			content.addChild(bisTf);
+			if (bisTf.width > maxW)
+				maxW = bisTf.width;
+			y += bisTf.height + 2;
 		}
 
 		// Legendary details line
@@ -119,7 +143,18 @@ class EvalPanel extends Sprite {
 			content.addChild(legTf);
 			if (legTf.width > maxW)
 				maxW = legTf.width;
-			y += legTf.height + 3;
+			y += legTf.height + 2;
+		}
+
+		// Non-stacking legendary warning
+		if (res.stackWarningLine != "") {
+			var warnTf = makeText("! " + res.stackWarningLine, 10, 0xFF8A65, true);
+			warnTf.x = PAD;
+			warnTf.y = y;
+			content.addChild(warnTf);
+			if (warnTf.width > maxW)
+				maxW = warnTf.width;
+			y += warnTf.height + 3;
 		}
 
 		// Score breakdown line
@@ -130,7 +165,7 @@ class EvalPanel extends Sprite {
 			content.addChild(bdTf);
 			if (bdTf.width > maxW)
 				maxW = bdTf.width;
-			y += bdTf.height + 4;
+			y += bdTf.height + 3;
 		}
 
 		// Shop calendar forecast line
@@ -150,7 +185,8 @@ class EvalPanel extends Sprite {
 			var sepY = y + 2;
 			y += 8;
 
-			var hdr = (res.heroName != "" ? res.heroName + " - " : "") + (res.familyLabel != "" ? res.familyLabel : LocaleText.t("Equipped", "Equipadas"));
+			var hdr = (res.heroName != "" ? res.heroName + " - " : "")
+				+ (res.familyLabel != "" ? res.familyLabel : LocaleText.t("Equipped", "Equipadas"));
 			var cmpHdr = makeText(hdr, 10, 0x90A4AE, true);
 			cmpHdr.x = PAD;
 			cmpHdr.y = y;

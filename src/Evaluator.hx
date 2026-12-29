@@ -66,19 +66,24 @@ class EvalResult {
 	public var subRole:String;
 	public var matchedRank:Int;
 	public var comboLine:String;
+	public var bisHintLine:String;
 	public var legendaryLine:String;
+	public var legendaryConstant:String;
 	public var breakdownLine:String;
 	public var hasData:Bool;
 	public var hasLegendary:Bool;
+	public var iconNames:Array<String>;
 	public var heroName:String = "";
 	public var familyLabel:String = "";
 	public var compareNote:String = "";
+	public var stackWarningLine:String = "";
 	public var shopForecastLine:String = "";
 	public var shopForecastBest:Bool = false;
 	public var comparisons:Array<CompareRow> = [];
 
 	public function new(weaponId:Int, profile:String, score:Int, tier:String, weaponLineTier:String, subRole:String, matchedRank:Int,
-			comboLine:String, legendaryLine:String, breakdownLine:String, hasData:Bool, hasLegendary:Bool) {
+			comboLine:String, bisHintLine:String, legendaryLine:String, legendaryConstant:String, breakdownLine:String, hasData:Bool,
+			hasLegendary:Bool, iconNames:Array<String>) {
 		this.weaponId = weaponId;
 		this.profile = profile;
 		this.score = score;
@@ -87,10 +92,13 @@ class EvalResult {
 		this.subRole = subRole;
 		this.matchedRank = matchedRank;
 		this.comboLine = comboLine;
+		this.bisHintLine = bisHintLine;
 		this.legendaryLine = legendaryLine;
+		this.legendaryConstant = legendaryConstant;
 		this.breakdownLine = breakdownLine;
 		this.hasData = hasData;
 		this.hasLegendary = hasLegendary;
+		this.iconNames = iconNames;
 	}
 
 	public function signature():String {
@@ -102,13 +110,16 @@ class EvalResult {
 			weaponLineTier,
 			subRole,
 			comboLine,
+			bisHintLine,
 			legendaryLine,
 			breakdownLine,
 			heroName,
 			familyLabel,
 			compareNote,
+			stackWarningLine,
 			shopForecastLine,
-			shopForecastBest ? "1" : "0"
+			shopForecastBest ? "1" : "0",
+			iconNames.join(",")
 		];
 		for (c in comparisons) {
 			parts.push(c.slot + ":" + c.verdict + ":" + c.equippedScore + ":" + c.candidatePower + ":" + c.equippedPower);
@@ -131,18 +142,34 @@ class Evaluator {
 		this.db = db;
 	}
 
+	public static function isNonStackingLegendary(constant:String):Bool {
+		return switch (RatingsDb.normalizeKey(constant)) {
+			case "BARRIER" | "COVER" | "COMPREHENSION" | "BRAIN_TRUST" | "MIDAS_TOUCH": true;
+			default: false;
+		};
+	}
+
 	public function hasWeaponData(weaponId:Int):Bool {
 		return db.getWeapon(weaponId) != null;
 	}
 
 	public function evaluate(weaponId:Int, regularMods:Array<ModEntry>, legendary:ModEntry, profile:String = PROFILE_ULT_DPS,
 			weaponLevel:Int = -1):EvalResult {
+		var icons:Array<String> = [];
+		for (m in regularMods) {
+			if (m != null && m.iconName != "")
+				icons.push(m.iconName);
+		}
+		if (legendary != null && legendary.iconName != "")
+			icons.push(legendary.iconName);
+
+		var legConst = legendary != null ? RatingsDb.normalizeKey(legendary.constant) : "";
 		var rule = db.getWeapon(weaponId);
 		var hasLeg = legendary != null;
 		if (rule == null) {
 			var legEval = scoreLegendary(legendary, null, profile, weaponLevel);
-			return new EvalResult(weaponId, profile, 0, "?", "?", "", 0, LocaleText.t("Not in ratings.json yet", "Sin datos en ratings.json"),
-				legEval.text, hasLeg ? ("Leg +" + legEval.points) : "", false, hasLeg);
+			return new EvalResult(weaponId, profile, 0, "?", "?", "", 0, LocaleText.t("Not in ratings.json yet", "Sin datos en ratings.json"), "",
+				legEval.text, legConst, hasLeg ? ("Leg +" + legEval.points) : "", false, hasLeg, icons);
 		}
 
 		// 1. Regular modifier combo score (up to 70 pts)
@@ -210,6 +237,9 @@ class Evaluator {
 			comboLine = LocaleText.t("No modifiers", "Sin modificadores");
 		}
 
+		// Target BiS hint when weapon is not already a #1 combo
+		var bisHint = matchedRank == 1 ? "" : buildBisHint(rule, profile);
+
 		// 2. Weapon line tier score (up to 15 pts), profile-aware
 		var effLineTier = rule.effectiveTier(profile);
 		var linePts = weaponTierPoints(effLineTier);
@@ -227,7 +257,30 @@ class Evaluator {
 		var tier = tierFromScore(total);
 		var breakdown = "Roll " + comboPts + "/70  |  Base " + linePts + "/15  |  Leg " + legPts + "/15";
 
-		return new EvalResult(weaponId, profile, total, tier, effLineTier, subRole, matchedRank, comboLine, legEval.text, breakdown, true, hasLeg);
+		return new EvalResult(weaponId, profile, total, tier, effLineTier, subRole, matchedRank, comboLine, bisHint, legEval.text, legConst,
+			breakdown, true, hasLeg, icons);
+	}
+
+	static function buildBisHint(rule:WeaponRule, profile:String):String {
+		if (rule == null || rule.combos.length == 0)
+			return "";
+		var bestRank = 99;
+		for (c in rule.combos) {
+			var r = c.effectiveRank(profile);
+			if (r < bestRank)
+				bestRank = r;
+		}
+		var topPairs:Array<String> = [];
+		for (c in rule.combos) {
+			if (c.effectiveRank(profile) == bestRank) {
+				topPairs.push(LocaleText.modName(c.modA) + " + " + LocaleText.modName(c.modB));
+				if (topPairs.length >= 2)
+					break;
+			}
+		}
+		if (topPairs.length == 0)
+			return "";
+		return LocaleText.t("Target BiS: ", "Buscar BiS: ") + topPairs.join("  /  ");
 	}
 
 	public static function compareAgainst(slot:Int, eqName:String, eqEval:EvalResult, eqPower:Int, candEval:EvalResult, candPower:Int,
@@ -308,7 +361,6 @@ class Evaluator {
 		var effTier = lr.effectiveTier(profile);
 		var note = "";
 
-		// Level-aware adjustment: Brain Trust (+25% XP) loses value on endgame high-level weapons outside Leveling profile
 		var cKey = RatingsDb.normalizeKey(legendary.constant);
 		if (cKey == "BRAIN_TRUST" && weaponLevel >= HIGH_LEVEL_THRESHOLD && profile != PROFILE_LEVELING) {
 			effTier = "D";

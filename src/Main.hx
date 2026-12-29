@@ -43,23 +43,30 @@ class EquippedWeapon {
 	public var power:Int;
 	public var eval:EvalResult;
 	public var modSignature:String;
+	public var legendaryConstant:String;
+	public var legendaryName:String;
 
-	public function new(slot:Int, name:String, id:Int, power:Int, eval:EvalResult, modSignature:String) {
+	public function new(slot:Int, name:String, id:Int, power:Int, eval:EvalResult, modSignature:String, legendaryConstant:String,
+			legendaryName:String) {
 		this.slot = slot;
 		this.name = name;
 		this.id = id;
 		this.power = power;
 		this.eval = eval;
 		this.modSignature = modSignature;
+		this.legendaryConstant = legendaryConstant;
+		this.legendaryName = legendaryName;
 	}
 }
 
 class Main extends Mod {
-	static inline final SCAN_INTERVAL = 4;
-	static inline final MARKS_INTERVAL = 8;
-	static inline final EQUIPPED_CACHE_FRAMES = 30;
-	static inline final BEST_CACHE_FRAMES = 60;
-	static inline final MAX_SCAN_DEPTH = 24;
+	static inline final SCAN_UI_INTERVAL = 5;
+	static inline final SCAN_IDLE_INTERVAL = 12;
+	static inline final SCAN_DUNGEON_INTERVAL = 10;
+	static inline final MARKS_INTERVAL = 10;
+	static inline final EQUIPPED_CACHE_FRAMES = 45;
+	static inline final BEST_CACHE_FRAMES = 90;
+	static inline final MAX_SCAN_DEPTH = 22;
 	static inline final KEY_F6 = 117;
 	static inline final KEY_F7 = 118;
 	static inline final KEY_F9 = 120;
@@ -72,6 +79,7 @@ class Main extends Mod {
 	var menuBtn:MenuButton;
 
 	var marksLayer:Sprite;
+	var marksDirty:Bool = false;
 	var panels:Array<EvalPanel> = [];
 	var frameCount:Int = 0;
 
@@ -79,23 +87,26 @@ class Main extends Mod {
 	var inventoryState:State = null;
 
 	// Settings
+	var profileChoice:Choice;
 	var compareFlag:Flag;
 	var marksFlag:Flag;
 	var breakdownFlag:Flag;
+	var bisFlag:Flag;
 	var debugFlag:Flag;
 	var langChoice:Choice;
-	var profileChoice:Choice;
 	var toggleKey:KeyAction;
 	var langKey:KeyAction;
 	var profileKey:KeyAction;
 
+	var activeProfile:String = Evaluator.PROFILE_ULT_DPS;
 	var showCompare:Bool = true;
 	var showMarks:Bool = true;
 	var showBreakdown:Bool = true;
+	var showBis:Bool = true;
 	var debugIds:Bool = false;
-	var activeProfile:String = Evaluator.PROFILE_ULT_DPS;
+	var notableTodayCount:Int = 0;
 
-	// Weapon lookup tables built on ready()
+	// Weapon lookup tables built once on ready()
 	var weaponIdByLook:Map<String, Int> = null;
 	var lookNames:Array<String> = [];
 	var labelCache:Map<String, Int> = new Map();
@@ -125,13 +136,11 @@ class Main extends Mod {
 		marksLayer.mouseChildren = false;
 		ctx.overlay.addChild(marksLayer);
 
-		calendarWin = new CalendarWindow(null, function() refreshCalendarWindow(), function() cycleActiveProfile());
+		calendarWin = new CalendarWindow(null, function() refreshCalendarWindow(), function() cycleActiveProfile(), function() cycleCalendarWeapon());
 		ctx.overlay.addChild(calendarWin);
 
-		menuBtn = ctx.menuButton(drawCalendarButtonIcon, [MenuButton.TOWN]);
-		menuBtn.onPress(function() {
-			toggleCalendarWindow();
-		});
+		menuBtn = ctx.menuButton(function(s:Sprite) drawCalendarButtonIcon(s, notableTodayCount > 0), [MenuButton.TOWN]);
+		menuBtn.onPress(function() toggleCalendarWindow());
 
 		ctx.onKeyDown(function(code:UInt):Bool {
 			if (calendarWin != null && calendarWin.visible && code == 27) {
@@ -141,6 +150,10 @@ class Main extends Mod {
 			return false;
 		});
 
+		ctx.onTownEnter(function() {
+			refreshTodayAlert();
+		});
+
 		ctx.core.onStateEnter(function(_:StateMachine, state:State) {
 			if (Std.isOfType(state, ShopTownSubState))
 				shopState = state;
@@ -148,10 +161,14 @@ class Main extends Mod {
 				inventoryState = state;
 		});
 		ctx.core.onStateExit(function(_:StateMachine, state:State) {
-			if (state == shopState)
+			if (state == shopState) {
 				shopState = null;
-			if (state == inventoryState)
+				clearMarksIfNeeded();
+			}
+			if (state == inventoryState) {
 				inventoryState = null;
+				clearMarksIfNeeded();
+			}
 		});
 
 		ctx.overlay.addEventListener(Event.ENTER_FRAME, onEnterFrame);
@@ -161,6 +178,7 @@ class Main extends Mod {
 	override public function ready(context:Context):Void {
 		buildWeaponIndex();
 		shopCalendar.buildFromGameMaster(ctx.core.facade, familyByWeaponId, function(msg:String) ctx.log(msg));
+		refreshTodayAlert();
 	}
 
 	override public function dispose():Void {
@@ -176,6 +194,7 @@ class Main extends Mod {
 		], Evaluator.PROFILE_ULT_DPS);
 		compareFlag = ctx.settings.flag("compare", "Show comparison", "Compare hovered weapons with equipped gear.", true);
 		marksFlag = ctx.settings.flag("marks", "Show slot marks", "Draw upgrade arrows, best-in-line crowns, and sell coins.", true);
+		bisFlag = ctx.settings.flag("show_bis", "Show BiS target", "Show the #1 recommended combo to look for when off-BiS.", true);
 		breakdownFlag = ctx.settings.flag("breakdown", "Show score breakdown", "Show Roll / Base / Legendary point breakdown.", true);
 		langChoice = ctx.settings.choice("language", "Panel language", "Language of the Weapon Evaluator panel.",
 			[{value: "es", label: "Espa\u00f1ol"}, {value: "en", label: "English"}], "es");
@@ -189,6 +208,7 @@ class Main extends Mod {
 		activeProfile = profileChoice.value;
 		showCompare = compareFlag.value;
 		showMarks = marksFlag.value;
+		showBis = bisFlag.value;
 		showBreakdown = breakdownFlag.value;
 		debugIds = debugFlag.value;
 		LocaleText.spanish = langChoice.value == "es";
@@ -197,11 +217,17 @@ class Main extends Mod {
 			activeProfile = v;
 			equippedCacheFrame = new Map();
 			bestCacheFrame = -1;
+			refreshTodayAlert();
 			if (calendarWin != null && calendarWin.visible)
 				refreshCalendarWindow();
 		});
 		compareFlag.onChange(function(v:Bool) showCompare = v);
-		marksFlag.onChange(function(v:Bool) showMarks = v);
+		marksFlag.onChange(function(v:Bool) {
+			showMarks = v;
+			if (!v)
+				clearMarksIfNeeded();
+		});
+		bisFlag.onChange(function(v:Bool) showBis = v);
 		breakdownFlag.onChange(function(v:Bool) showBreakdown = v);
 		debugFlag.onChange(function(v:Bool) debugIds = v);
 		langChoice.onChange(function(v:String) {
@@ -231,12 +257,53 @@ class Main extends Mod {
 		};
 	}
 
+	function refreshTodayAlert():Void {
+		if (shopCalendar == null || weaponIdByLook == null)
+			return;
+		var heroInfo = activeHeroAllowedWeapons();
+		var eqMaps = buildEquippedScoreMaps(heroInfo.avatarId);
+		var prev = notableTodayCount;
+		notableTodayCount = shopCalendar.countNotableToday(evaluator, activeProfile, heroInfo.allowed, eqMaps.scores);
+		if (menuBtn != null && (prev > 0) != (notableTodayCount > 0)) {
+			var hasAlert = notableTodayCount > 0;
+			menuBtn.icon = function(s:Sprite) drawCalendarButtonIcon(s, hasAlert);
+		}
+	}
+
 	function toggleCalendarWindow():Void {
 		if (calendarWin == null)
 			return;
 		calendarWin.visible = !calendarWin.visible;
-		if (calendarWin.visible)
+		if (calendarWin.visible) {
+			refreshTodayAlert();
 			refreshCalendarWindow();
+		}
+	}
+
+	function cycleCalendarWeapon():Void {
+		if (calendarWin == null || shopCalendar == null)
+			return;
+		var heroInfo = activeHeroAllowedWeapons();
+		var allowed = calendarWin.heroOnly ? heroInfo.allowed : null;
+		var list = shopCalendar.weaponIdsForFilter(allowed, calendarWin.legendaryOnly);
+		if (list.length == 0) {
+			calendarWin.filterWeaponId = 0;
+			refreshCalendarWindow();
+			return;
+		}
+		if (calendarWin.filterWeaponId == 0) {
+			calendarWin.filterWeaponId = list[0].id;
+		} else {
+			var nextId = 0;
+			for (i in 0...list.length) {
+				if (list[i].id == calendarWin.filterWeaponId) {
+					nextId = (i + 1 < list.length) ? list[i + 1].id : 0;
+					break;
+				}
+			}
+			calendarWin.filterWeaponId = nextId;
+		}
+		refreshCalendarWindow();
 	}
 
 	function refreshCalendarWindow():Void {
@@ -244,19 +311,60 @@ class Main extends Mod {
 			return;
 		var heroInfo = activeHeroAllowedWeapons();
 		var allowed = calendarWin.heroOnly ? heroInfo.allowed : null;
-		var top = shopCalendar.topUpcoming(evaluator, activeProfile, allowed, calendarWin.legendaryOnly, 13);
-		calendarWin.refresh(top, heroInfo.name, activeProfile, shopCalendar.totalIndexed);
+		var eqMaps = buildEquippedScoreMaps(calendarWin.heroOnly ? heroInfo.avatarId : 0);
+		var list = shopCalendar.queryUpcoming(evaluator, activeProfile, allowed, calendarWin.filterWeaponId, calendarWin.legendaryOnly,
+			calendarWin.upgradesOnly, eqMaps.scores, eqMaps.powers);
+		var wepLabel = calendarWin.filterWeaponId > 0
+			&& familyByWeaponId.exists(calendarWin.filterWeaponId) ? familyByWeaponId.get(calendarWin.filterWeaponId) : "";
+		calendarWin.refresh(list, heroInfo.name, wepLabel, activeProfile, notableTodayCount);
 		var vw = ctx.viewWidth > 0 ? ctx.viewWidth : 1920.0;
 		var vh = ctx.viewHeight > 0 ? ctx.viewHeight : 1080.0;
-		calendarWin.x = Math.round((vw - 740.0) / 2);
-		calendarWin.y = Math.round((vh - 470.0) / 2);
+		calendarWin.x = Math.round((vw - CalendarWindow.WIN_W) / 2);
+		calendarWin.y = Math.round((vh - CalendarWindow.WIN_H) / 2);
 	}
 
-	function activeHeroAllowedWeapons():{name:String, allowed:Map<Int, Bool>} {
+	function buildEquippedScoreMaps(avatarId:Int):{scores:Map<Int, Int>, powers:Map<Int, Int>} {
+		var scores:Map<Int, Int> = new Map();
+		var powers:Map<Int, Int> = new Map();
+		if (avatarId > 0) {
+			for (eq in getEquippedWeapons(avatarId)) {
+				var cur:Int = scores.exists(eq.id) ? scores.get(eq.id) : -1;
+				if (eq.eval.score > cur) {
+					scores.set(eq.id, eq.eval.score);
+					powers.set(eq.id, eq.power);
+				}
+			}
+			return {scores: scores, powers: powers};
+		}
+		// All owned avatars when calendar shows all heroes
+		var facade = ctx.core.facade;
+		if (facade == null || facade.dbAccountInfo == null)
+			return {scores: scores, powers: powers};
+		try {
+			var it:Dynamic = facade.dbAccountInfo.inventoryInfo.avatars.iterator();
+			while (it.hasNext()) {
+				var av:AvatarInfo = it.next();
+				if (av == null)
+					continue;
+				for (eq in getEquippedWeapons(cast av.id)) {
+					var cur:Int = scores.exists(eq.id) ? scores.get(eq.id) : -1;
+					if (eq.eval.score > cur) {
+						scores.set(eq.id, eq.eval.score);
+						powers.set(eq.id, eq.power);
+					}
+				}
+			}
+		} catch (e:Dynamic) {
+			logOnce("eq_maps", "cannot build equipped maps: " + e);
+		}
+		return {scores: scores, powers: powers};
+	}
+
+	function activeHeroAllowedWeapons():{avatarId:Int, name:String, allowed:Map<Int, Bool>} {
 		var facade = ctx.core.facade;
 		var activeId:Int = (ctx.state.account != null && ctx.state.account.hasActiveAvatar) ? cast ctx.state.account.activeAvatarId : 0;
 		if (facade == null || facade.dbAccountInfo == null || activeId == 0)
-			return {name: "All", allowed: null};
+			return {avatarId: 0, name: "All", allowed: null};
 		try {
 			var it:Dynamic = facade.dbAccountInfo.inventoryInfo.avatars.iterator();
 			while (it.hasNext()) {
@@ -272,15 +380,15 @@ class Main extends Mod {
 					if (mt != null && hero.AllowedWeapons.itemFor(mt) == true)
 						allowed.set(wid, true);
 				}
-				return {name: hero.Name, allowed: allowed};
+				return {avatarId: activeId, name: hero.Name, allowed: allowed};
 			}
 		} catch (e:Dynamic) {
 			logOnce("active_hero_weapons", "cannot read active hero allowed weapons: " + e);
 		}
-		return {name: "All", allowed: null};
+		return {avatarId: 0, name: "All", allowed: null};
 	}
 
-	static function drawCalendarButtonIcon(s:Sprite):Void {
+	static function drawCalendarButtonIcon(s:Sprite, hasAlert:Bool):Void {
 		var g = s.graphics;
 		g.lineStyle(2, 0xFFD54F, 1.0);
 		g.beginFill(0x1B2233, 1.0);
@@ -293,6 +401,12 @@ class Main extends Mod {
 		g.moveTo(-6, 4);
 		g.lineTo(-1, 8);
 		g.lineTo(7, -1);
+		if (hasAlert) {
+			g.lineStyle(1.5, 0x10131A, 1.0);
+			g.beginFill(0x66BB6A, 1.0);
+			g.drawCircle(11, -10, 4.5);
+			g.endFill();
+		}
 	}
 
 	function logOnce(key:String, msg:String):Void {
@@ -300,6 +414,13 @@ class Main extends Mod {
 			loggedErrorOnce.set(key, true);
 			ctx.log(msg);
 		}
+	}
+
+	function clearMarksIfNeeded():Void {
+		if (!marksDirty)
+			return;
+		marksLayer.graphics.clear();
+		marksDirty = false;
 	}
 
 	function buildWeaponIndex():Void {
@@ -311,7 +432,7 @@ class Main extends Mod {
 		weaponIdByLook = new Map();
 		var items = facade.gameMaster.WeaponItems;
 		for (i in 0...items.length) {
-			var item = items[i];
+			var item:GMWeaponItem = items[i];
 			if (item == null)
 				continue;
 			var id:Int = cast item.Id;
@@ -350,7 +471,12 @@ class Main extends Mod {
 
 	function onEnterFrame(_:Event):Void {
 		frameCount++;
-		if (frameCount % SCAN_INTERVAL != 0)
+		var inTown = ctx.state != null && ctx.state.inTown;
+		var inShopOrInv = (inventoryState != null || shopState != null);
+
+		// Adaptive scan cadence: near-zero overhead during dungeon combat or walking around town
+		var scanEvery = inTown ? (inShopOrInv ? SCAN_UI_INTERVAL : SCAN_IDLE_INTERVAL) : SCAN_DUNGEON_INTERVAL;
+		if (frameCount % scanEvery != 0)
 			return;
 
 		LocaleText.toggleKeyLabel = toggleKey != null ? toggleKey.label : "";
@@ -368,8 +494,9 @@ class Main extends Mod {
 			positionPanel(panelAt(used++), eval, tip);
 		}
 
-		if (stage != null) {
-			for (offer in getShopOffers()) {
+		if (inTown && shopState != null && stage != null) {
+			var offers = getShopOffers();
+			for (offer in offers) {
 				var root = offer.root;
 				if (root != null && isVisibleInStage(root) && root.hitTestPoint(stage.mouseX, stage.mouseY, true)) {
 					var eval = evaluateShopOffer(offer);
@@ -383,15 +510,20 @@ class Main extends Mod {
 		for (i in used...panels.length)
 			panels[i].visible = false;
 
-		if (frameCount % MARKS_INTERVAL == 0)
-			redrawSlotMarks();
+		if (inTown && inShopOrInv) {
+			if (frameCount % MARKS_INTERVAL == 0)
+				redrawSlotMarks();
+		} else {
+			clearMarksIfNeeded();
+		}
 	}
 
 	function findTooltips(node:DisplayObjectContainer, depth:Int, out:Array<UIWeaponTooltip>):Void {
 		if (depth > MAX_SCAN_DEPTH || node == ctx.overlay)
 			return;
-		for (i in 0...node.numChildren) {
-			var child = node.getChildAt(i);
+		var n = node.numChildren;
+		for (i in 0...n) {
+			var child:DisplayObject = node.getChildAt(i);
 			if (child == null || !child.visible || child.alpha <= 0)
 				continue;
 			if (Std.isOfType(child, UIWeaponTooltip)) {
@@ -408,13 +540,13 @@ class Main extends Mod {
 			ctx.overlay.addChild(p);
 			panels.push(p);
 		}
-		var p = panels[idx];
+		var p:EvalPanel = panels[idx];
 		p.visible = true;
 		return p;
 	}
 
 	function positionPanel(panel:EvalPanel, eval:EvalResult, target:DisplayObject):Void {
-		panel.render(eval, showCompare, showBreakdown);
+		panel.render(ctx, eval, showCompare, showBreakdown, showBis);
 		var bounds = target.getBounds(ctx.overlay);
 		var stage = ctx.overlay.stage;
 		var sw:Float = stage != null ? stage.stageWidth : 1920.0;
@@ -440,8 +572,8 @@ class Main extends Mod {
 		var titleText = label != null ? label.text : "";
 		var id = resolveWeaponId(titleText);
 		if (id < 0)
-			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", false,
-				false);
+			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", "",
+				"", false, false, []);
 
 		var modList:Vector<UIModifier> = Reflect.field(tooltip, "mModifiersList");
 		var regular = extractRegularMods(modList);
@@ -450,14 +582,14 @@ class Main extends Mod {
 		var level = parseIntFromField(Reflect.field(tooltip, "mLevelLabel"));
 		logDebugItem(id, titleText, legendary);
 		var res = attachComparisons(evaluator.evaluate(id, regular, legendary, activeProfile, level), id, power, buildModSignature(regular, legendary));
-		return attachShopForecast(res, id, false);
+		return attachShopForecast(res, id, false, -1);
 	}
 
 	function evaluateShopOffer(offer:UIShopWeaponOffer):EvalResult {
 		var gmItem:GMWeaponItem = Reflect.field(offer, "mGMWeaponItem");
 		if (gmItem == null)
-			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", false,
-				false);
+			return new EvalResult(-1, activeProfile, 0, "?", "?", "", 0, LocaleText.t("Weapon not recognised", "Arma no reconocida"), "", "", "",
+				"", false, false, []);
 		var id:Int = cast gmItem.Id;
 		var modList:Vector<UIModifier> = Reflect.field(offer, "mUIModifierList");
 		var regular = extractRegularMods(modList);
@@ -513,10 +645,10 @@ class Main extends Mod {
 	public static function formatPrice(price:Int, currency:String):String {
 		if (price <= 0)
 			return "-";
-		var suffix = (currency != null && currency.toUpperCase() == "PREMIUM") ? "g" : "c";
+		var isGems = (currency != null && currency.toUpperCase() == "PREMIUM");
 		if (price >= 1000)
-			return Math.round(price / 1000) + "k" + (suffix == "g" ? " gems" : "");
-		return Std.string(price) + (suffix == "g" ? " gems" : "");
+			return Math.round(price / 1000) + "k" + (isGems ? " gems" : "");
+		return Std.string(price) + (isGems ? " gems" : "");
 	}
 
 	function evaluateItemInfo(item:ItemInfo):EvalResult {
@@ -568,7 +700,7 @@ class Main extends Mod {
 		if (list == null)
 			return out;
 		for (i in 0...list.length) {
-			var uiMod = list[i];
+			var uiMod:UIModifier = list[i];
 			if (uiMod == null || uiMod.gmModifier == null)
 				continue;
 			out.push(modFromGM(uiMod.gmModifier));
@@ -654,6 +786,21 @@ class Main extends Mod {
 		eval.heroName = heroNameByAvatarId.exists(avatarId) ? heroNameByAvatarId.get(avatarId) : "";
 		var equipped = getEquippedWeapons(avatarId);
 
+		// Non-stacking legendary check across ALL 3 equipped slots (J, K, L)
+		if (eval.hasLegendary && Evaluator.isNonStackingLegendary(eval.legendaryConstant)) {
+			var slotKeys = ["J", "K", "L"];
+			for (eq in equipped) {
+				var isSelf = (eq.id == weaponId && eq.power == power && eq.modSignature == modSig);
+				if (!isSelf && eq.legendaryConstant == eval.legendaryConstant) {
+					var sk = (eq.slot >= 0 && eq.slot < slotKeys.length) ? slotKeys[eq.slot] : Std.string(eq.slot + 1);
+					var lName = eq.legendaryName != "" ? eq.legendaryName : eval.legendaryConstant;
+					eval.stackWarningLine = LocaleText.t(lName + " already on [" + sk + "] (does not stack)",
+						"Ya llevas " + lName + " en [" + sk + "] (no stackea)");
+					break;
+				}
+			}
+		}
+
 		if (family != null) {
 			for (eq in equipped) {
 				if (familyByWeaponId.get(eq.id) != family)
@@ -728,7 +875,7 @@ class Main extends Mod {
 				return list;
 			var items:Vector<ItemInfo> = facade.dbAccountInfo.inventoryInfo.getEquipedItemsOnAvatar(avatarId);
 			for (i in 0...items.length) {
-				var item = items[i];
+				var item:ItemInfo = items[i];
 				if (item == null || item.gmWeaponItem == null)
 					continue;
 				var id:Int = cast item.gmWeaponItem.Id;
@@ -737,7 +884,10 @@ class Main extends Mod {
 				var lvl:Dynamic = Reflect.field(item, "level");
 				var level:Int = lvl != null ? Std.int(lvl) : -1;
 				var ev = evaluator.evaluate(id, regular, legendary, activeProfile, level);
-				list.push(new EquippedWeapon(cast item.avatarSlot, item.Name, id, cast item.power, ev, buildModSignature(regular, legendary)));
+				var legConst = legendary != null ? RatingsDb.normalizeKey(legendary.constant) : "";
+				var legName = legendary != null ? legendary.shortLabel() : "";
+				list.push(new EquippedWeapon(cast item.avatarSlot, item.Name, id, cast item.power, ev, buildModSignature(regular, legendary),
+					legConst, legName));
 			}
 			list.sort(function(a:EquippedWeapon, b:EquippedWeapon) return a.slot - b.slot);
 		} catch (e:Dynamic) {
@@ -821,65 +971,74 @@ class Main extends Mod {
 	function redrawSlotMarks():Void {
 		var g = marksLayer.graphics;
 		g.clear();
+		marksDirty = false;
 		if (!showMarks || weaponIdByLook == null || isPopupOpen())
 			return;
 		try {
-			if (bestCacheFrame < 0 || frameCount - bestCacheFrame >= BEST_CACHE_FRAMES)
-				refreshBestByFamily();
+			if (inventoryState != null) {
+				if (bestCacheFrame < 0 || frameCount - bestCacheFrame >= BEST_CACHE_FRAMES)
+					refreshBestByFamily();
 
-			var inv:Dynamic = inventoryState != null ? Reflect.field(inventoryState, "mUIInventory") : null;
-			var items:Vector<UIInventoryItem> = inv != null ? Reflect.field(inv, "mItems") : null;
-			if (items != null) {
-				var tipRects = activeTooltipRects(items);
-				for (i in 0...items.length) {
-					var slotItem = items[i];
-					if (slotItem == null)
-						continue;
-					var info:Dynamic = Reflect.field(slotItem, "mInfo");
-					if (info == null || !Std.isOfType(info, ItemInfo))
-						continue;
-					var item:ItemInfo = info;
-					if (item.gmWeaponItem == null)
-						continue;
-					var typedUi:UIObject = cast slotItem;
-					var root = typedUi.root;
-					var parentSlot:DisplayObjectContainer = Reflect.field(slotItem, "mParentSlot");
-					if (root == null || parentSlot == null || !isVisibleInStage(root))
-						continue;
-					var rect = slotFrameRect(parentSlot, root);
-					if (rect == null)
-						continue;
+				var inv:Dynamic = Reflect.field(inventoryState, "mUIInventory");
+				var items:Vector<UIInventoryItem> = inv != null ? Reflect.field(inv, "mItems") : null;
+				if (items != null) {
+					var tipRects = activeTooltipRects(items);
+					for (i in 0...items.length) {
+						var slotItem:UIInventoryItem = items[i];
+						if (slotItem == null)
+							continue;
+						var info:Dynamic = Reflect.field(slotItem, "mInfo");
+						if (info == null || !Std.isOfType(info, ItemInfo))
+							continue;
+						var item:ItemInfo = info;
+						if (item.gmWeaponItem == null)
+							continue;
+						var typedUi:UIObject = cast slotItem;
+						var root = typedUi.root;
+						var parentSlot:DisplayObjectContainer = Reflect.field(slotItem, "mParentSlot");
+						if (root == null || parentSlot == null || !isVisibleInStage(root))
+							continue;
+						var rect = slotFrameRect(parentSlot, root);
+						if (rect == null)
+							continue;
 
-					var eval = evaluateItemInfo(item);
-					var upg = upgradeQuality(eval);
-					var rx = rect.x + rect.width - 18;
-					var lx = rect.x + 18;
-					var ty = rect.y + 18;
+						var eval = evaluateItemInfo(item);
+						var upg = upgradeQuality(eval);
+						var rx = rect.x + rect.width - 18;
+						var lx = rect.x + 18;
+						var ty = rect.y + 18;
 
-					if (upg > 0 && !overlapsAny(tipRects, rx, ty))
-						drawUpArrow(g, rx, ty, upg == 2 ? 0x66BB6A : 0xFFD54F);
-
-					if (!overlapsAny(tipRects, lx, ty)) {
-						var fam = familyByWeaponId.get(cast item.gmWeaponItem.Id);
-						if (fam != null && bestByFamily.get(fam) == item) {
-							drawCrown(g, lx, ty);
-						} else if (upg == 0 && isSafeToSell(eval)) {
-							drawSellDot(g, lx, ty);
+						if (upg > 0 && !overlapsAny(tipRects, rx, ty)) {
+							drawUpArrow(g, rx, ty, upg == 2 ? 0x66BB6A : 0xFFD54F);
+							marksDirty = true;
+						}
+						if (!overlapsAny(tipRects, lx, ty)) {
+							var fam = familyByWeaponId.get(cast item.gmWeaponItem.Id);
+							if (fam != null && bestByFamily.get(fam) == item) {
+								drawCrown(g, lx, ty);
+								marksDirty = true;
+							} else if (upg == 0 && isSafeToSell(eval)) {
+								drawSellDot(g, lx, ty);
+								marksDirty = true;
+							}
 						}
 					}
 				}
 			}
 
-			for (offer in getShopOffers()) {
-				var root = offer.root;
-				if (root == null || !isVisibleInStage(root))
-					continue;
-				var upg = upgradeQuality(evaluateShopOffer(offer));
-				if (upg > 0) {
-					var titleObj = root.getChildByName("offer_title");
-					var tgt:DisplayObject = titleObj != null ? titleObj : root;
-					var b = tgt.getBounds(marksLayer);
-					drawUpArrow(g, b.x + b.width + 8, b.y + b.height / 2, upg == 2 ? 0x66BB6A : 0xFFD54F);
+			if (shopState != null) {
+				for (offer in getShopOffers()) {
+					var root = offer.root;
+					if (root == null || !isVisibleInStage(root))
+						continue;
+					var upg = upgradeQuality(evaluateShopOffer(offer));
+					if (upg > 0) {
+						var titleObj = root.getChildByName("offer_title");
+						var tgt:DisplayObject = titleObj != null ? titleObj : root;
+						var b = tgt.getBounds(marksLayer);
+						drawUpArrow(g, b.x + b.width + 8, b.y + b.height / 2, upg == 2 ? 0x66BB6A : 0xFFD54F);
+						marksDirty = true;
+					}
 				}
 			}
 		} catch (e:Dynamic) {

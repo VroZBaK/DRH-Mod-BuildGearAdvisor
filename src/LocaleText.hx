@@ -12,8 +12,8 @@ class LocaleText {
 
 	public static function profileName(profile:String):String {
 		return switch (profile) {
-			case "ultimate_dps": t("Ult DPS", "Ult DPS");
-			case "ultimate_tank": t("Ult Tank", "Ult Tank");
+			case "ultimate_dps": "Ult DPS";
+			case "ultimate_tank": "Ult Tank";
 			case "leveling": t("Leveling", "Historia");
 			default: profile;
 		};
@@ -21,8 +21,8 @@ class LocaleText {
 
 	public static function rollLabel(tier:String):String {
 		return switch (tier) {
-			case "S+": t("God Roll", "God Roll");
-			case "S": t("Meta", "Meta");
+			case "S+": "God Roll";
+			case "S": "Meta";
 			case "A": t("Great", "Muy buena");
 			case "B": t("Good", "Buena");
 			case "C": t("Average", "Situacional");

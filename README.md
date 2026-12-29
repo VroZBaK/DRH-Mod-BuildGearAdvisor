@@ -1,24 +1,22 @@
 # Weapon Evaluator
 
-A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe) that evaluates every weapon in your inventory, loot screen, and shop with a **0–100 score**, **S+ to D tier**, **ranked modifier combos (#1 BiS to #5)**, **legendary modifier evaluation**, **weapon line tier**, **sub-role tags**, and **smart comparisons** against your equipped gear.
+A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe) that evaluates every weapon across all 8 heroes with a **0–100 score**, **S+ to D tier**, **3 evaluation profiles** (`Ultimate DPS`, `Ultimate Tank / CC`, `Leveling / Historia`), **non-stacking legendary warnings**, **BiS targets**, **real game modifier icons**, and a **native upcoming shop calendar**.
 
 <!-- drh:show -->
-Hover any weapon in your inventory, loot screen, or shop to see a compact evaluation panel:
+Hover any weapon in your inventory, loot screen, or shop to see a compact, zero-lag evaluation panel:
 
-- **Tier & Score (`0–100`):** `S+` (God Roll), `S` (Meta), `A` (Great), `B` (Good), `C` (Average), `D` (Trash).
-- **Ranked Combos (`#1`–`#5`):** Distinguishes true BiS pairs from secondary pairs, weighted by each modifier's stars (1–5).
-- **Legendary Modifiers:** Scores legendary modifiers and bonus weapon synergy instead of ignoring them.
-- **Weapon Line Tier & Sub-Role:** Shows how strong the weapon line is for its class (`S`–`C`) and what playstyle the roll fits (`Normal Atk`, `Hold Atk`, `Boss 1v1`, `Mobbing`, `CC`, `Buff`, `Mobility`).
-- **Smart Comparison & Slot Marks:** Compares against your equipped weapon of the same line (or type) and marks upgrades, best-in-line crowns, and safe-to-sell items in your inventory and shop.
+- **Tier & Score (`0–100`):** `S+` (God Roll), `S` (Meta), `A` (Great), `B` (Good), `C` (Average), `D` (Trash), calibrated across all 8 heroes using Dec 2026 patch mechanics (`Charge Damage`, `Scaling / +5 Projectiles`, `Area+`).
+- **3 Live Profiles (`F9`):** Switch instantly between **Ultimate DPS**, **Ultimate Tank / CC**, and **Leveling / Historia** (automatically penalizes `Brain Trust` XP on level 95+ endgame weapons outside Leveling).
+- **Target BiS & Non-Stacking Warnings:** Shows the #1 recommended combo to look for when a roll is off-BiS, and warns if a non-stacking legendary (`Barrier`, `Cover`, `Comprehend`, `Brain Trust`, `Midas Touch`) is already equipped in another slot (`[J]/[K]/[L]`).
+- **Native Upcoming Shop Calendar:** Click the calendar button under the town settings gear to browse all upcoming scheduled shop offers sorted best-to-worst, with pagination, weapon & hero filters, `VS EQ` comparison, **Upgrades Only** filter, price-value highlights, and a green notification dot when a top deal is live **TODAY**.
+- **Smart Comparison & Slot Marks (`F6` / `F7`):** Compares against equipped gear and draws upgrade arrows, best-in-line crowns, and sell dots on inventory/shop slots.
 
-Inspired by **Weapon Rater** (replaces it if enabled, do not enable both at the same time).
+Inspired by **Weapon Rater** (replaces it if enabled — do not enable both at the same time).
 <!-- /drh:show -->
 
 ## Customizing Ratings
 
-All weapon tiers, ranked modifier combos, and legendary scores live in `Resources/ratings.json`. You can edit that JSON directly without modifying any Haxe code.
-
-Enable **Debug IDs in log** in the game's `MODS` settings tab to print exact weapon IDs and legendary constants to the `--run-mod` console when hovering items.
+All weapon tiers, ranked combos, and legendary profiles live in `Resources/ratings.json` and can be edited without touching any Haxe code.
 
 ## License
 
