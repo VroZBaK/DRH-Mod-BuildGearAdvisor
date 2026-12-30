@@ -1,4 +1,4 @@
-package mods.weapon_evaluator.ui;
+package mods.build_gear_advisor.ui;
 
 import facade.DBFacade;
 import gameMasterDictionary.GMLegendaryModifier;
@@ -6,7 +6,7 @@ import gameMasterDictionary.GMModifier;
 import gameMasterDictionary.GMWeaponItem;
 import mods.api.Context;
 import mods.api.Dictionaries;
-import mods.weapon_evaluator.RatingsDb;
+import mods.build_gear_advisor.RatingsDb;
 import openfl.display.Bitmap;
 import openfl.display.DisplayObjectContainer;
 import openfl.display.MovieClip;
@@ -16,6 +16,8 @@ import openfl.display.Sprite;
 class IconLoader {
 	public static inline final MODIFIER_SWF = "Resources/Art2D/Icons/Modifier/db_icons_modifier.swf";
 	public static inline final STATS_SWF = "Resources/Art2D/Icons/Stats/db_icon_stats.swf";
+	public static inline final PET_SWF = "Resources/Art2D/Icons/Avatars/db_icons_pet_avatars.swf";
+	public static inline final ITEMS_SWF = "Resources/Art2D/Icons/Items/db_icons_items.swf";
 
 	static var missing:Map<String, Bool> = new Map();
 	static var iconByModType:Map<String, String> = new Map();
@@ -115,6 +117,104 @@ class IconLoader {
 
 	public static function attachStatIcon(ctx:Context, symbol:String, size:Float, target:Sprite, x:Float, y:Float):Void {
 		attachSwfSymbol(ctx, STATS_SWF, symbol, size, target, x, y);
+	}
+
+	public static function attachPetIcon(ctx:Context, symbol:String, size:Float, target:Sprite, x:Float, y:Float):Void {
+		attachSwfSymbol(ctx, PET_SWF, symbol, size, target, x, y);
+	}
+
+	public static function attachItemIcon(ctx:Context, symbol:String, size:Float, target:Sprite, x:Float, y:Float):Void {
+		attachSwfSymbol(ctx, ITEMS_SWF, symbol, size, target, x, y);
+	}
+
+	/** Attaches the official hero face portrait icon, using the player's currently equipped Skin when owned. */
+	public static function attachHeroIcon(ctx:Context, heroName:String, size:Float, target:Sprite, x:Float, y:Float):Void {
+		if (ctx == null || target == null || heroName == null || heroName == "")
+			return;
+		var info = resolveEquippedSkinHeroIcon(ctx, heroName);
+		if (info == null)
+			info = heroIconInfo(heroName);
+		if (info == null)
+			return;
+		var badge = new Sprite();
+		badge.mouseEnabled = false;
+		badge.mouseChildren = false;
+		badge.x = x;
+		badge.y = y;
+		badge.graphics.lineStyle(1, 0xFFD54F, 0.78);
+		badge.graphics.beginFill(0x161D2B, 0.95);
+		badge.graphics.drawRoundRect(0, 0, size, size, 4, 4);
+		badge.graphics.endFill();
+		target.addChild(badge);
+		attachSwfSymbol(ctx, info.swf, info.sym, size - 2.0, badge, 1.0, 1.0);
+	}
+
+	static function resolveEquippedSkinHeroIcon(ctx:Context, heroName:String):{swf:String, sym:String} {
+		var account = ctx.state != null ? ctx.state.account : null;
+		if (account == null || account.inventory == null || account.inventory.heroes == null)
+			return null;
+		var targetKey = RatingsDb.normalizeKey(heroName);
+		var targetIdx = RatingsDb.heroOrderIndex(heroName);
+		for (h in account.inventory.heroes) {
+			if (h == null || h.className == null || h.className == "")
+				continue;
+			var match = RatingsDb.normalizeKey(h.className) == targetKey
+				|| (targetIdx < 99 && RatingsDb.heroOrderIndex(h.className) == targetIdx);
+			if (!match)
+				continue;
+			var skinId:Int = h.skinId;
+			var info = skinIconInfo(skinId);
+			if (info != null)
+				return info;
+			break;
+		}
+		return null;
+	}
+
+	static function skinIconInfo(skinId:Int):{swf:String, sym:String} {
+		return switch (skinId) {
+			case 151: {swf: "Resources/Art2D/Icons/Avatars/db_body_berserker.swf", sym: "avatar_berserker_icon"};
+			case 152: {swf: "Resources/Art2D/Icons/Avatars/db_body_ranger.swf", sym: "avatar_ranger_icon"};
+			case 153: {swf: "Resources/Art2D/Icons/Avatars/db_body_sorcerer.swf", sym: "avatar_sorcerer_icon"};
+			case 154: {swf: "Resources/Art2D/Icons/Avatars/db_body_chef.swf", sym: "avatar_chef_icon"};
+			case 155: {swf: "Resources/Art2D/Icons/Avatars/db_body_vampirehunter.swf", sym: "avatar_vampirehunter_icon"};
+			case 156: {swf: "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai.swf", sym: "avatar_ghostsamurai_icon"};
+			case 158: {swf: "Resources/Art2D/Icons/Avatars/db_body_pyromancer.swf", sym: "avatar_pyromancer_icon"};
+			case 161: {swf: "Resources/Art2D/Icons/Avatars/db_body_berserker_braveheart.swf", sym: "avatar_berserker_braveheart_icon"};
+			case 165: {swf: "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai_zombie.swf", sym: "avatar_ghostsamurai_zombie_icon"};
+			case 168: {swf: "Resources/Art2D/Icons/Avatars/db_body_sorcerer_dark.swf", sym: "avatar_sorcerer_dark_icon"};
+			case 169: {swf: "Resources/Art2D/Icons/Avatars/db_body_chef_sushi.swf", sym: "avatar_chef_sushi_icon"};
+			case 170: {swf: "Resources/Art2D/Icons/Avatars/db_body_berserker_leader.swf", sym: "avatar_berserker_leader_icon"};
+			case 172: {swf: "Resources/Art2D/Icons/Avatars/db_body_chef_biker.swf", sym: "avatar_chef_biker_icon"};
+			case 176: {swf: "Resources/Art2D/Icons/Avatars/db_body_ranger_red.swf", sym: "avatar_ranger_red_icon"};
+			case 177: {swf: "Resources/Art2D/Icons/Avatars/db_body_ranger_xmas.swf", sym: "avatar_ranger_xmas_icon"};
+			case 178: {swf: "Resources/Art2D/Icons/Avatars/db_body_dragonknight.swf", sym: "avatar_dragonknight_icon"};
+			case 200: {swf: "Resources/Art2D/Icons/Avatars/db_body_vampirehunter_pirate.swf", sym: "avatar_vampirehunter_pirate_icon"};
+			default: null;
+		};
+	}
+
+	static function heroIconInfo(heroName:String):{swf:String, sym:String} {
+		return switch (RatingsDb.normalizeKey(heroName)) {
+			case "BERSERKER": {swf: "Resources/Art2D/Icons/Avatars/db_body_berserker.swf", sym: "avatar_berserker_icon"};
+			case "RANGER": {swf: "Resources/Art2D/Icons/Avatars/db_body_ranger.swf", sym: "avatar_ranger_icon"};
+			case "SORCERER": {swf: "Resources/Art2D/Icons/Avatars/db_body_sorcerer.swf", sym: "avatar_sorcerer_icon"};
+			case "BATTLE CHEF" | "BATTLE_CHEF" | "CHEF": {swf: "Resources/Art2D/Icons/Avatars/db_body_chef.swf", sym: "avatar_chef_icon"};
+			case "VAMPIRE HUNTER" | "VAMPIRE_HUNTER": {
+					swf: "Resources/Art2D/Icons/Avatars/db_body_vampirehunter.swf",
+					sym: "avatar_vampirehunter_icon"
+				};
+			case "GHOST SAMURAI" | "GHOST_SAMURAI": {
+					swf: "Resources/Art2D/Icons/Avatars/db_body_ghostsamurai.swf",
+					sym: "avatar_ghostsamurai_icon"
+				};
+			case "PYROMANCER": {swf: "Resources/Art2D/Icons/Avatars/db_body_pyromancer.swf", sym: "avatar_pyromancer_icon"};
+			case "DRAGON KNIGHT" | "DRAGON_KNIGHT": {
+					swf: "Resources/Art2D/Icons/Avatars/db_body_dragonknight.swf",
+					sym: "avatar_dragonknight_icon"
+				};
+			default: null;
+		};
 	}
 
 	/** Attaches the official weapon icon (matching level and legendary look) inside a subtle framed badge. */

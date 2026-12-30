@@ -1,47 +1,87 @@
-package mods.weapon_evaluator.ui;
+package mods.build_gear_advisor.ui;
 
 import mods.api.Context;
-import mods.weapon_evaluator.Evaluator;
-import mods.weapon_evaluator.LoadoutPlanner;
-import mods.weapon_evaluator.LocaleText;
-import mods.weapon_evaluator.ui.IconLoader;
+import mods.build_gear_advisor.Evaluator;
+import mods.build_gear_advisor.LoadoutPlanner;
+import mods.build_gear_advisor.LocaleText;
+import mods.build_gear_advisor.RatingsDb;
+import mods.build_gear_advisor.ui.DropdownMenu;
+import mods.build_gear_advisor.ui.IconLoader;
 import openfl.display.Sprite;
 import openfl.events.MouseEvent;
 import openfl.text.TextField;
 import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 
-/** On-demand personalized loadout planner window (Inventory + Upcoming Shop). Zero per-frame work. */
+/** On-demand personalized loadout planner window (Inventory + Upcoming Shop + Presets + Auto-Equip). Zero per-frame work. */
 class PlannerWindow extends Sprite {
 	public static inline final WIN_W = 1140.0;
-	public static inline final WIN_H = 700.0;
+	public static inline final WIN_H = 742.0;
 	static inline final PAD = 16.0;
 
 	public var selectedHero:String = "";
 	public var invOnly:Bool = false;
 	public var page:Int = 0;
+	public var dropdownOpen(get, never):Bool;
 
 	var onClose:Void->Void;
 	var onBackToBuilds:Void->Void;
-	var onCycleHero:Void->Void;
-	var onCycleProfile:Void->Void;
+	var onSelectHero:String->Void;
+	var onSelectProfile:String->Void;
 	var onRefresh:Void->Void;
+	var onEquipTrio:(String, Array<Int>) -> Void;
+	var onSavePreset:(String, String) -> Void;
+	var onLoadPreset:(String, String) -> Void;
+	var onSetAutoEquipMode:(String, String) -> Void;
+	var onTogglePin:(String, Int, Int, Int) -> Void; // heroName, slot (0..2), itemDbId, level
+	var onClearPins:String->Void;
+	var onToggleWishOffer:Int->Void;
+	var onAddOffersToWishlist:Array<Int>->Void;
+	var onOpenWishlist:Void->Void;
 	var body:Sprite;
+	var dropdown:DropdownMenu;
 
-	public function new(onClose:Void->Void, onBackToBuilds:Void->Void, onCycleHero:Void->Void, onCycleProfile:Void->Void, onRefresh:Void->Void) {
+	public function new(onClose:Void->Void, onBackToBuilds:Void->Void, onSelectHero:String->Void, onSelectProfile:String->Void, onRefresh:Void->Void,
+			onEquipTrio:(String, Array<Int>) -> Void, onSavePreset:(String, String) -> Void, onLoadPreset:(String, String) -> Void,
+			onSetAutoEquipMode:(String, String) -> Void, onTogglePin:(String, Int, Int, Int) -> Void, onClearPins:String->Void,
+			onToggleWishOffer:Int->Void, onAddOffersToWishlist:Array<Int>->Void, onOpenWishlist:Void->Void) {
 		super();
 		this.onClose = onClose;
 		this.onBackToBuilds = onBackToBuilds;
-		this.onCycleHero = onCycleHero;
-		this.onCycleProfile = onCycleProfile;
+		this.onSelectHero = onSelectHero;
+		this.onSelectProfile = onSelectProfile;
 		this.onRefresh = onRefresh;
+		this.onEquipTrio = onEquipTrio;
+		this.onSavePreset = onSavePreset;
+		this.onLoadPreset = onLoadPreset;
+		this.onSetAutoEquipMode = onSetAutoEquipMode;
+		this.onTogglePin = onTogglePin;
+		this.onClearPins = onClearPins;
+		this.onToggleWishOffer = onToggleWishOffer;
+		this.onAddOffersToWishlist = onAddOffersToWishlist;
+		this.onOpenWishlist = onOpenWishlist;
 		visible = false;
 
 		body = new Sprite();
 		addChild(body);
+
+		dropdown = new DropdownMenu(WIN_W, WIN_H, PAD);
+		addChild(dropdown);
 	}
 
-	public function refresh(ctx:Context, heroName:String, profile:String, plans:Array<PlannedLoadout>, invScanned:Int, shopScanned:Int):Void {
+	function get_dropdownOpen():Bool {
+		return dropdown != null && dropdown.isOpen;
+	}
+
+	public function closeDropdown():Void {
+		if (dropdown != null)
+			dropdown.close();
+	}
+
+	public function refresh(ctx:Context, heroName:String, profile:String, plans:Array<PlannedLoadout>, invScanned:Int, shopScanned:Int,
+			heroOwned:Bool = false, heroLevel:Int = 0, presetCount:Int = 0, autoEquipMode:String = "", pinnedKeys:Map<String, Bool> = null,
+			pinCount:Int = 0, wishOfferIds:Map<Int, Bool> = null, wishCount:Int = 0, heroNames:Array<String> = null):Void {
+		closeDropdown();
 		while (body.numChildren > 0)
 			body.removeChildAt(0);
 
@@ -69,6 +109,16 @@ class PlannerWindow extends Sprite {
 		title.y = PAD - 2;
 		body.addChild(title);
 
+		var wishNavBtn = makeButton("Wishlist (" + wishCount + ")", wishCount > 0 ? 0x3B2F12 : 0x222736, wishCount > 0 ? 0xFFD54F : 0xB0BEC5, 118,
+			26, function() {
+				visible = false;
+				if (onOpenWishlist != null)
+					onOpenWishlist();
+			});
+		wishNavBtn.x = WIN_W - PAD - 282;
+		wishNavBtn.y = PAD - 3;
+		body.addChild(wishNavBtn);
+
 		var backBtn = makeButton(LocaleText.t("Ideal Builds", "Builds Ideales"), 0x1A2E40, 0x4FC3F7, 118, 26, function() {
 			visible = false;
 			if (onBackToBuilds != null)
@@ -87,29 +137,49 @@ class PlannerWindow extends Sprite {
 		closeBtn.y = PAD - 3;
 		body.addChild(closeBtn);
 
-		// Controls row
+		// Controls row (Hero + Profile dropdowns with hero portraits)
 		var fy = PAD + 32;
 		var fx = PAD;
 
-		var heroBtn = makeButton(LocaleText.t("Hero: ", "Heroe: ") + heroName, 0x1F3A52, 0xE1F5FE, 190, 26, function() {
-			page = 0;
-			if (onCycleHero != null)
-				onCycleHero();
+		var heroBtnX = fx;
+		var heroBtn = makeHeroButton(ctx, heroName, truncate(heroName, 15) + " v", 0x1F3A52, 0xE1F5FE, 198, 26, function() {
+			var opts:Array<DropdownOption> = [];
+			if (heroNames != null) {
+				for (hn in heroNames) {
+					var h = hn;
+					opts.push(DropdownOption.hero(h, 0xE0E6ED, RatingsDb.normalizeKey(h) == RatingsDb.normalizeKey(heroName), h, function() {
+						page = 0;
+						if (onSelectHero != null)
+							onSelectHero(h);
+					}));
+				}
+			}
+			dropdown.show(ctx, "hero", heroBtnX, fy + 28, 212, opts);
 		});
 		heroBtn.x = fx;
 		heroBtn.y = fy;
 		body.addChild(heroBtn);
-		fx += 198;
+		fx += 206;
 
-		var profBtn = makeButton(LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile), 0x2A3244, 0xFFD54F, 160, 26, function() {
-			page = 0;
-			if (onCycleProfile != null)
-				onCycleProfile();
-		});
+		var profBtnX = fx;
+		var profBtn = makeButton(LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile) + " v", 0x2A3244, 0xFFD54F, 168, 26,
+			function() {
+				var profs = [Evaluator.PROFILE_ULT_DPS, Evaluator.PROFILE_ULT_TANK, Evaluator.PROFILE_LEVELING];
+				var opts:Array<DropdownOption> = [];
+				for (p in profs) {
+					var pf = p;
+					opts.push(DropdownOption.text(LocaleText.profileName(pf), 0xFFD54F, profile == pf, function() {
+						page = 0;
+						if (onSelectProfile != null)
+							onSelectProfile(pf);
+					}));
+				}
+				dropdown.show(ctx, "profile", profBtnX, fy + 28, 168, opts);
+			});
 		profBtn.x = fx;
 		profBtn.y = fy;
 		body.addChild(profBtn);
-		fx += 168;
+		fx += 176;
 
 		var srcTxt = invOnly ? LocaleText.t("Source: Inventory Only", "Fuente: Solo Inventario") : LocaleText.t("Source: Inv + Shop",
 			"Fuente: Inv + Tienda");
@@ -131,7 +201,109 @@ class PlannerWindow extends Sprite {
 		statsTf.y = fy + 6;
 		body.addChild(statsTf);
 
-		var y:Float = fy + 36;
+		var y:Float = fy + 34;
+
+		// Presets & Auto-Equip strip (1-click saved loadouts + Auto / Plan+Auto / Manual Auto-Equip)
+		var barW = WIN_W - PAD * 2;
+		var barH = 36.0;
+		var strip = new Sprite();
+		strip.x = PAD;
+		strip.y = y;
+		strip.graphics.lineStyle(1, 0x2E3548, 0.9);
+		strip.graphics.beginFill(0x141A26, 0.95);
+		strip.graphics.drawRoundRect(0, 0, barW, barH, 6, 6);
+		strip.graphics.endFill();
+		body.addChild(strip);
+
+		var sx:Float = 8;
+		var pLbl = makeText(LocaleText.t("PRESETS:", "PRESETS:"), 10, 0x90A4AE, true);
+		pLbl.x = sx;
+		pLbl.y = 11;
+		strip.addChild(pLbl);
+		sx += pLbl.width + 8;
+
+		var savePreBtn = makeButton(LocaleText.t("Save Equipped -> " + LocaleText.profileName(profile),
+			"Guardar Equipado -> " + LocaleText.profileName(profile)), heroOwned ? 0x1F3A52 : 0x1C202B, heroOwned ? 0x81D4FA : 0x546E7A, 224,
+			24, heroOwned ? function() {
+				if (onSavePreset != null)
+					onSavePreset(heroName, profile);
+			} : null);
+		savePreBtn.x = sx;
+		savePreBtn.y = 6;
+		strip.addChild(savePreBtn);
+		sx += 232;
+
+		var hasPre = heroOwned && presetCount > 0;
+		var loadPreTxt = hasPre ? LocaleText.t("Equip Preset (" + presetCount + "/3)", "Equipar Preset (" + presetCount + "/3)") : LocaleText.t("No Preset Saved",
+			"Sin Preset");
+		var loadPreBtn = makeButton(loadPreTxt, hasPre ? 0x1B3D24 : 0x1C202B, hasPre ? 0x69F0AE : 0x546E7A, 166, 24, hasPre ? function() {
+			if (onLoadPreset != null)
+				onLoadPreset(heroName, profile);
+		} : null);
+		loadPreBtn.x = sx;
+		loadPreBtn.y = 6;
+		strip.addChild(loadPreBtn);
+		sx += 178;
+
+		// Auto-Equip Mode selector (right side)
+		var aeModeLabel = switch (autoEquipMode) {
+			case "auto": LocaleText.t("Auto-Equip: AUTO (0-100)", "Auto-Equip: AUTO (0-100)");
+			case "hybrid": LocaleText.t("Auto-Equip: PLAN + AUTO", "Auto-Equip: PLAN + AUTO");
+			case "manual": LocaleText.t("Auto-Equip: PIN PLAN ONLY", "Auto-Equip: SOLO PINS");
+			default: LocaleText.t("Auto-Equip: OFF", "Auto-Equip: OFF");
+		};
+		var aeBg = switch (autoEquipMode) {
+			case "auto": 0x163A28;
+			case "hybrid": 0x12363A;
+			case "manual": 0x3D2E14;
+			default: 0x222736;
+		};
+		var aeFg = switch (autoEquipMode) {
+			case "auto": 0x69F0AE;
+			case "hybrid": 0x4DD0E1;
+			case "manual": 0xFFD54F;
+			default: 0x90A4AE;
+		};
+
+		var rightX = barW - 8;
+		if (heroOwned && pinCount > 0) {
+			var clrW = 112.0;
+			var clrBtn = makeButton(LocaleText.t("Clear Pins (" + pinCount + ")", "Borrar Pins (" + pinCount + ")"), 0x3A1E24, 0xFF8A80, clrW,
+				24, function() {
+					if (onClearPins != null)
+						onClearPins(heroName);
+				});
+			clrBtn.x = rightX - clrW;
+			clrBtn.y = 6;
+			strip.addChild(clrBtn);
+			rightX -= (clrW + 8);
+		}
+
+		var aeW = 224.0;
+		var aeBtnX = PAD + (rightX - aeW);
+		var aeBtnY = y + 6;
+		var aeBtn = makeButton(aeModeLabel + " v", heroOwned ? aeBg : 0x1C202B, heroOwned ? aeFg : 0x546E7A, aeW, 24, heroOwned ? function() {
+			var modes = [
+				{key: "", label: LocaleText.t("OFF (Disabled)", "OFF (Desactivado)"), col: 0x90A4AE},
+				{key: "auto", label: LocaleText.t("AUTO (0-100 Evaluator)", "AUTO (0-100 Evaluador)"), col: 0x69F0AE},
+				{key: "hybrid", label: LocaleText.t("PLAN + AUTO (Pins + Auto)", "PLAN + AUTO (Pins + Auto)"), col: 0x4DD0E1},
+				{key: "manual", label: LocaleText.t("PIN PLAN ONLY (Manual)", "SOLO PINS (Manual)"), col: 0xFFD54F}
+			];
+			var opts:Array<DropdownOption> = [];
+			for (m in modes) {
+				var mk = m.key;
+				opts.push(DropdownOption.text(m.label, m.col, autoEquipMode == mk, function() {
+					if (onSetAutoEquipMode != null)
+						onSetAutoEquipMode(heroName, mk);
+				}));
+			}
+			dropdown.show(ctx, "auto_equip", aeBtnX, aeBtnY + 26, 224, opts);
+		} : null);
+		aeBtn.x = rightX - aeW;
+		aeBtn.y = 6;
+		strip.addChild(aeBtn);
+
+		y += barH + 10;
 		var sep = new Sprite();
 		sep.graphics.lineStyle(1, 0x2E3548, 0.9);
 		sep.graphics.moveTo(PAD, y - 4);
@@ -167,18 +339,80 @@ class PlannerWindow extends Sprite {
 				card.addChild(badge);
 
 				var pTitle = LocaleText.spanish ? plan.titleEs : plan.titleEn;
-				var nameTf = makeText(truncate(pTitle, 64), 13, 0xF5F7FA, true);
-				nameTf.x = 12 + badge.width + 10;
-				nameTf.y = cy + 1;
-				card.addChild(nameTf);
 
-				// Right-aligned cost & owned summary
+				// Collect owned equippable IDs + recommended shop offer IDs for header buttons
+				var equipIds:Array<Int> = [];
+				var eligibleOwned = 0;
+				var needSwap = false;
+				var allShopOfferIds:Array<Int> = [];
+				var missingShopOfferIds:Array<Int> = [];
+				for (sIdx in 0...plan.slots.length) {
+					var sl = plan.slots[sIdx];
+					var dbId = parseOwnedDbId(sl);
+					if (dbId > 0 && heroOwned && (heroLevel <= 0 || sl.level <= heroLevel)) {
+						equipIds.push(dbId);
+						eligibleOwned++;
+						if (sl.source != "EQ")
+							needSwap = true;
+					} else {
+						equipIds.push(0);
+					}
+					var sOfferId = parseShopOfferId(sl);
+					if (sOfferId > 0 && allShopOfferIds.indexOf(sOfferId) < 0) {
+						allShopOfferIds.push(sOfferId);
+						if (wishOfferIds == null || !wishOfferIds.exists(sOfferId))
+							missingShopOfferIds.push(sOfferId);
+					}
+				}
+
+				var headerRightX = cardW - 12;
+				var showEquipBtn = heroOwned && eligibleOwned > 0 && needSwap;
+				if (showEquipBtn) {
+					var eqLbl = eligibleOwned == plan.slots.length ? LocaleText.t("Equip Trio", "Equipar Trio") : LocaleText.t("Equip Owned ("
+						+ eligibleOwned + ")", "Equipar (" + eligibleOwned + ")");
+					var eqW = 112.0;
+					var eqBtn = makeButton(eqLbl, 0x1B4628, 0x69F0AE, eqW, 22, function() {
+						if (onEquipTrio != null)
+							onEquipTrio(heroName, equipIds.copy());
+					});
+					eqBtn.x = headerRightX - eqW;
+					eqBtn.y = cy - 1;
+					card.addChild(eqBtn);
+					headerRightX -= (eqW + 8);
+				}
+
+				if (allShopOfferIds.length > 0) {
+					var hasMissing = missingShopOfferIds.length > 0;
+					var wlLbl = hasMissing ? LocaleText.t("+ Wishlist (" + missingShopOfferIds.length + ")",
+						"+ Wishlist (" + missingShopOfferIds.length + ")") : LocaleText.t("In Wishlist", "En Wishlist");
+					var wlW = hasMissing ? 116.0 : 94.0;
+					var idsToAdd = missingShopOfferIds.copy();
+					var wlBtn = makeButton(wlLbl, hasMissing ? 0x3B2F12 : 0x1D2822, hasMissing ? 0xFFD54F : 0x81C784, wlW, 22, hasMissing ? function() {
+						if (onAddOffersToWishlist != null)
+							onAddOffersToWishlist(idsToAdd);
+					} : null);
+					wlBtn.x = headerRightX - wlW;
+					wlBtn.y = cy - 1;
+					card.addChild(wlBtn);
+					headerRightX -= (wlW + 10);
+				}
+
 				var costSummary = formatCostSummary(plan);
 				var costColor = plan.shopCount == 0 ? 0x81C784 : 0xFFD54F;
 				var costTf = makeText(costSummary, 11, costColor, true);
-				costTf.x = cardW - 12 - costTf.width;
+				costTf.x = headerRightX - costTf.width;
 				costTf.y = cy + 2;
 				card.addChild(costTf);
+
+				var titleStartX = 12 + badge.width + 10;
+				var availTitleW = costTf.x - titleStartX - 12;
+				var maxTitleChars = availTitleW > 80 ? Math.floor(availTitleW / 7.2) : 12;
+				if (maxTitleChars > 64)
+					maxTitleChars = 64;
+				var nameTf = makeText(truncate(pTitle, maxTitleChars), 13, 0xF5F7FA, true);
+				nameTf.x = titleStartX;
+				nameTf.y = cy + 1;
+				card.addChild(nameTf);
 				cy += 28;
 
 				if (plan.slots.length == 0) {
@@ -229,7 +463,39 @@ class PlannerWindow extends Sprite {
 						card.addChild(srcInfo);
 
 						// Actual rolled modifiers with crisp 20x20 icons!
-						renderCandidateMods(ctx, card, c, 526, rowY + 7, cardW - 12);
+						var ownedDbId = parseOwnedDbId(c);
+						var shopOfferId = parseShopOfferId(c);
+						var hasRowBtn = (heroOwned && ownedDbId > 0) || shopOfferId > 0;
+						var modsMaxX = hasRowBtn ? (cardW - 86) : (cardW - 12);
+						renderCandidateMods(ctx, card, c, 526, rowY + 7, modsMaxX);
+
+						// Per-row Pin toggle (owned) or Wishlist toggle (shop)
+						if (heroOwned && ownedDbId > 0) {
+							var pKey = sIdx + ":" + ownedDbId;
+							var isPinned = pinnedKeys != null && pinnedKeys.exists(pKey);
+							var pinLbl = isPinned ? ("PIN [" + keyLbl + "]") : "+Pin";
+							var pinSlot = sIdx;
+							var pinDbId = ownedDbId;
+							var pinLvl = c.level;
+							var pinBtn = makeButton(pinLbl, isPinned ? 0x3D2E14 : 0x1E2432, isPinned ? 0xFFD54F : 0x78909C, 68, 22, function() {
+								if (onTogglePin != null)
+									onTogglePin(heroName, pinSlot, pinDbId, pinLvl);
+							});
+							pinBtn.x = cardW - 78;
+							pinBtn.y = rowY + 7;
+							card.addChild(pinBtn);
+						} else if (shopOfferId > 0) {
+							var inWl = wishOfferIds != null && wishOfferIds.exists(shopOfferId);
+							var wlOfferId = shopOfferId;
+							var rowWlBtn = makeButton(inWl ? "WL" : "+WL", inWl ? 0x3B2F12 : 0x1E2432, inWl ? 0xFFD54F : 0xB0BEC5, 68, 22,
+								function() {
+									if (onToggleWishOffer != null)
+										onToggleWishOffer(wlOfferId);
+								});
+							rowWlBtn.x = cardW - 78;
+							rowWlBtn.y = rowY + 7;
+							card.addChild(rowWlBtn);
+						}
 
 						cy += 38;
 					}
@@ -295,6 +561,26 @@ class PlannerWindow extends Sprite {
 			nextBtn.y = footY + 2;
 			body.addChild(nextBtn);
 		}
+	}
+
+	static function parseOwnedDbId(c:PlannerCandidate):Int {
+		if (c == null || (c.source != "EQ" && c.source != "INV") || c.uid == null)
+			return 0;
+		if (StringTools.startsWith(c.uid, "inv:")) {
+			var v = Std.parseInt(c.uid.substr(4));
+			return v != null ? v : 0;
+		}
+		return 0;
+	}
+
+	static function parseShopOfferId(c:PlannerCandidate):Int {
+		if (c == null || c.source != "SHOP" || c.uid == null || !StringTools.startsWith(c.uid, "shop:"))
+			return 0;
+		var parts = c.uid.split(":");
+		if (parts.length < 2)
+			return 0;
+		var v = Std.parseInt(parts[1]);
+		return v != null ? v : 0;
 	}
 
 	static function buildSourcePill(c:PlannerCandidate):Sprite {
@@ -433,6 +719,28 @@ class PlannerWindow extends Sprite {
 		s.graphics.endFill();
 		s.addChild(tf);
 		return s;
+	}
+
+	static function makeHeroButton(ctx:Context, heroName:String, label:String, bg:Int, fg:Int, w:Float, h:Float, onClick:Void->Void):Sprite {
+		var btn = new Sprite();
+		btn.buttonMode = onClick != null;
+		btn.mouseChildren = false;
+		btn.graphics.lineStyle(1, fg, 0.5);
+		btn.graphics.beginFill(bg, 1.0);
+		btn.graphics.drawRoundRect(0, 0, w, h, 5, 5);
+		btn.graphics.endFill();
+
+		var tf = makeText(label, 12, fg, true);
+		var totalW = 20 + 6 + tf.width;
+		var startX = Math.max(6, Math.round((w - totalW) / 2));
+		IconLoader.attachHeroIcon(ctx, heroName, 20.0, btn, startX, Math.round((h - 20) / 2));
+		tf.x = startX + 26;
+		tf.y = Math.round((h - tf.height) / 2);
+		btn.addChild(tf);
+
+		if (onClick != null)
+			btn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) onClick());
+		return btn;
 	}
 
 	static function makeButton(label:String, bg:Int, fg:Int, w:Float, h:Float, onClick:Void->Void):Sprite {

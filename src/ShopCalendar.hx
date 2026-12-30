@@ -1,4 +1,4 @@
-package mods.weapon_evaluator;
+package mods.build_gear_advisor;
 
 import facade.DBFacade;
 import facade.GameMasterLocale;
@@ -8,7 +8,7 @@ import gameMasterDictionary.GMOffer;
 import gameMasterDictionary.GMOfferDetail;
 import haxe.Json;
 import mods.api.Dictionaries;
-import mods.weapon_evaluator.Evaluator;
+import mods.build_gear_advisor.Evaluator;
 import sys.FileSystem;
 import sys.io.File;
 
@@ -58,11 +58,24 @@ class ScheduledOffer {
 	}
 }
 
+class WeaponFilterEntry {
+	public var id:Int;
+	public var name:String;
+	public var hero:String;
+
+	public function new(id:Int, name:String, hero:String) {
+		this.id = id;
+		this.name = name;
+		this.hero = hero;
+	}
+}
+
 class ScoredOffer {
 	public var offer:ScheduledOffer;
 	public var eval:EvalResult;
 	public var vsEquippedLabel:String = "";
 	public var isUpgradeVsEquipped:Bool = false;
+	public var isNotableDeal:Bool = false;
 
 	public function new(offer:ScheduledOffer, eval:EvalResult) {
 		this.offer = offer;
@@ -267,8 +280,9 @@ class ShopCalendar {
 		totalIndexed++;
 	}
 
-	public function bestUpcomingForWeapon(weaponId:Int, evaluator:Evaluator, profile:String):ScoredOffer {
-		var key = profile + ":" + weaponId;
+	public function bestUpcomingForWeapon(weaponId:Int, evaluator:Evaluator, profile:String, heroMaxLevel:Int = 100,
+			heroCurLevel:Int = -1):ScoredOffer {
+		var key = profile + ":" + heroMaxLevel + ":" + (heroCurLevel >= heroMaxLevel ? "C" : "L") + ":" + weaponId;
 		if (bestCache.exists(key))
 			return bestCache.get(key);
 		var list = upcomingByWeapon.get(weaponId);
@@ -278,7 +292,7 @@ class ShopCalendar {
 		}
 		var best:ScoredOffer = null;
 		for (o in list) {
-			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level);
+			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level, heroMaxLevel, heroCurLevel);
 			if (best == null || ev.score > best.eval.score || (ev.score == best.eval.score && o.power > best.offer.power)) {
 				best = new ScoredOffer(o, ev);
 			}
@@ -287,60 +301,93 @@ class ShopCalendar {
 		return best;
 	}
 
-	public function weaponIdsForFilter(allowedWeaponIds:Map<Int, Bool>, legendaryOnly:Bool):Array<{id:Int, name:String}> {
+	public static function matchesRarity(o:ScheduledOffer, rarityFilter:String):Bool {
+		if (rarityFilter == null || rarityFilter == "" || rarityFilter == "ALL")
+			return true;
+		var rf = rarityFilter.toUpperCase();
+		if (rf == "LEGENDARY")
+			return o.isLegendaryRarity;
+		return o.rarity == rf;
+	}
+
+	public function weaponIdsForFilter(allowedWeaponIds:Map<Int, Bool>, rarityFilter:String, db:RatingsDb):Array<WeaponFilterEntry> {
 		var seen:Map<Int, String> = new Map();
 		for (o in upcomingOffers) {
-			if (legendaryOnly && !o.isLegendaryRarity)
+			if (!matchesRarity(o, rarityFilter))
 				continue;
 			if (allowedWeaponIds != null && !allowedWeaponIds.exists(o.weaponId))
 				continue;
 			if (!seen.exists(o.weaponId))
 				seen.set(o.weaponId, o.weaponName);
 		}
-		var out:Array<{id:Int, name:String}> = [];
-		for (wid in seen.keys())
-			out.push({id: wid, name: seen.get(wid)});
-		out.sort(function(a, b) return Reflect.compare(a.name, b.name));
+		var out:Array<WeaponFilterEntry> = [];
+		for (wid in seen.keys()) {
+			var heroGrp = "Shared";
+			if (db != null) {
+				var rule = db.getWeapon(wid);
+				if (rule != null && rule.hero != null && rule.hero != "") {
+					heroGrp = rule.hero.indexOf("/") >= 0 ? "Shared" : rule.hero;
+				}
+			}
+			out.push(new WeaponFilterEntry(wid, seen.get(wid), heroGrp));
+		}
+		out.sort(function(a:WeaponFilterEntry, b:WeaponFilterEntry):Int {
+			var oa = a.hero == "Shared" ? 90 : RatingsDb.heroOrderIndex(a.hero);
+			var ob = b.hero == "Shared" ? 90 : RatingsDb.heroOrderIndex(b.hero);
+			if (oa != ob)
+				return oa - ob;
+			return Reflect.compare(a.name, b.name);
+		});
 		return out;
 	}
 
+	/** Unified value-for-gold rule: guarantees a TOP deal never contradicts red "too pricey" coloring. */
+	public static function isNotableDeal(ev:EvalResult, o:ScheduledOffer, eqScore:Int):Bool {
+		if (ev == null || !ev.hasData || o == null)
+			return false;
+		var goodSolo = ev.score >= 78 || (ev.score >= 70 && o.price <= 50000);
+		var priceFloor = o.price >= 100000 ? 72 : 66;
+		var goodUpgrade = eqScore >= 0 && ev.score >= eqScore + 10 && ev.score >= priceFloor;
+		return goodSolo || goodUpgrade;
+	}
+
 	public function countNotableToday(evaluator:Evaluator, profile:String, allowedWeaponIds:Map<Int, Bool>,
-			bestEquippedScoreByWeapon:Map<Int, Int>):Int {
+			bestEquippedScoreByWeapon:Map<Int, Int>, heroMaxLevel:Int = 100, heroCurLevel:Int = -1):Int {
 		var count = 0;
 		for (o in upcomingOffers) {
 			if (!o.isToday)
 				continue;
 			if (allowedWeaponIds != null && !allowedWeaponIds.exists(o.weaponId))
 				continue;
-			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level);
-			if (!ev.hasData)
-				continue;
+			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level, heroMaxLevel, heroCurLevel);
 			var eqScore = bestEquippedScoreByWeapon != null && bestEquippedScoreByWeapon.exists(o.weaponId) ? bestEquippedScoreByWeapon.get(o.weaponId) : -1;
-			var goodRoll = ev.score >= 78 || (ev.score >= 68 && o.price <= 50000);
-			var strongUpgrade = eqScore >= 0 && ev.score >= eqScore + 8 && ev.score >= 68;
-			if (goodRoll || strongUpgrade)
+			if (isNotableDeal(ev, o, eqScore))
 				count++;
 		}
 		return count;
 	}
 
-	public function queryUpcoming(evaluator:Evaluator, profile:String, allowedWeaponIds:Map<Int, Bool>, filterWeaponId:Int, legendaryOnly:Bool,
-			upgradesOnly:Bool, bestEquippedScoreByWeapon:Map<Int, Int>, bestEquippedPowerByWeapon:Map<Int, Int>):Array<ScoredOffer> {
+	public function queryUpcoming(evaluator:Evaluator, profile:String, allowedWeaponIds:Map<Int, Bool>, filterWeaponId:Int, rarityFilter:String,
+			upgradesOnly:Bool, bestEquippedScoreByWeapon:Map<Int, Int>, bestEquippedPowerByWeapon:Map<Int, Int>, heroMaxLevel:Int = 100,
+			heroCurLevel:Int = -1, todayOnly:Bool = false):Array<ScoredOffer> {
 		var scored:Array<ScoredOffer> = [];
 		for (o in upcomingOffers) {
-			if (legendaryOnly && !o.isLegendaryRarity)
+			if (todayOnly && !o.isToday)
+				continue;
+			if (!matchesRarity(o, rarityFilter))
 				continue;
 			if (filterWeaponId > 0 && o.weaponId != filterWeaponId)
 				continue;
 			if (allowedWeaponIds != null && !allowedWeaponIds.exists(o.weaponId))
 				continue;
-			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level);
+			var ev = evaluator.evaluate(o.weaponId, o.regularMods, o.legendaryMod, profile, o.level, heroMaxLevel, heroCurLevel);
 			if (!ev.hasData)
 				continue;
 
 			var item = new ScoredOffer(o, ev);
-			if (bestEquippedScoreByWeapon != null && bestEquippedScoreByWeapon.exists(o.weaponId)) {
-				var eqSc = bestEquippedScoreByWeapon.get(o.weaponId);
+			var eqSc = (bestEquippedScoreByWeapon != null && bestEquippedScoreByWeapon.exists(o.weaponId)) ? bestEquippedScoreByWeapon.get(o.weaponId) : -1;
+			item.isNotableDeal = isNotableDeal(ev, o, eqSc);
+			if (eqSc >= 0) {
 				var eqPwr = bestEquippedPowerByWeapon != null && bestEquippedPowerByWeapon.exists(o.weaponId) ? bestEquippedPowerByWeapon.get(o.weaponId) : 0;
 				var dSc = ev.score - eqSc;
 				var pwrBetter = eqPwr > 0 && o.power >= Math.round(eqPwr * 1.05);
@@ -361,6 +408,8 @@ class ShopCalendar {
 			scored.push(item);
 		}
 		scored.sort(function(a:ScoredOffer, b:ScoredOffer):Int {
+			if (todayOnly && a.isNotableDeal != b.isNotableDeal)
+				return a.isNotableDeal ? -1 : 1;
 			if (b.eval.score != a.eval.score)
 				return b.eval.score - a.eval.score;
 			if (b.offer.power != a.offer.power)

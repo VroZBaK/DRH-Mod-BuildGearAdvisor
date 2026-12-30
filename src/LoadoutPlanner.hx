@@ -1,8 +1,8 @@
-package mods.weapon_evaluator;
+package mods.build_gear_advisor;
 
-import mods.weapon_evaluator.Evaluator;
-import mods.weapon_evaluator.RatingsDb;
-import mods.weapon_evaluator.ShopCalendar;
+import mods.build_gear_advisor.Evaluator;
+import mods.build_gear_advisor.RatingsDb;
+import mods.build_gear_advisor.ShopCalendar;
 
 class PlannerCandidate {
 	public var uid:String;
@@ -232,20 +232,11 @@ class LoadoutPlanner {
 		return kept;
 	}
 
-	/** Scores a candidate for Ultimate (endgame power + roll + legendary priority). */
+	/** Scores a candidate for Ultimate (eval.score already includes Level^1.5 scaling vs hero Ascension cap). */
 	public static function ultimateEffectiveScore(eval:EvalResult, level:Int, power:Int, isLegendary:Bool, isOwned:Bool, price:Int):Float {
 		var s:Float = eval.hasData ? eval.score : 20.0;
 		if (!isLegendary)
 			s -= 10.0;
-		// Moderate endgame level/power weighting (balanced so roll quality still leads)
-		if (level >= 95)
-			s += 10.0;
-		else if (level >= 85)
-			s += 6.0;
-		else if (level >= 70)
-			s += 2.0;
-		else if (level > 0)
-			s -= 12.0;
 
 		// Prefer owned items on close calls so you don't spend gold unnecessarily
 		if (isOwned)
@@ -253,7 +244,8 @@ class LoadoutPlanner {
 		else if (price >= 150000 && eval.score < 74)
 			s -= 3.0;
 
-		s += Math.min(3.0, power / 2000.0);
+		// Smooth power tie-breaker (supports Ascended Lv 105-150 weapons without clipping at Lv 100)
+		s += Math.min(6.0, power / 1500.0);
 		return s;
 	}
 

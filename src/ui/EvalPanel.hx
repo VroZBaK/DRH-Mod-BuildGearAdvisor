@@ -1,9 +1,9 @@
-package mods.weapon_evaluator.ui;
+package mods.build_gear_advisor.ui;
 
 import mods.api.Context;
-import mods.weapon_evaluator.Evaluator;
-import mods.weapon_evaluator.LocaleText;
-import mods.weapon_evaluator.ui.IconLoader;
+import mods.build_gear_advisor.Evaluator;
+import mods.build_gear_advisor.LocaleText;
+import mods.build_gear_advisor.ui.IconLoader;
 import openfl.display.Sprite;
 import openfl.text.TextField;
 import openfl.text.TextFieldAutoSize;
@@ -41,13 +41,26 @@ class EvalPanel extends Sprite {
 		while (content.numChildren > 0)
 			content.removeChildAt(0);
 
-		var accent = Evaluator.tierColor(res.tier);
+		var isWishlist = res.wishlistTag != null && res.wishlistTag != "";
+		var accent = isWishlist ? 0xFFD54F : Evaluator.tierColor(res.tier);
 		var y:Float = PAD;
 		var maxW:Float = MIN_WIDTH - PAD * 2;
 		var innerMaxX = MAX_WIDTH - PAD;
 
+		// Prominent golden Wishlist banner right at the top of the tooltip!
+		if (isWishlist) {
+			var wishPill = makeWishlistBanner(res.wishlistTag);
+			wishPill.x = PAD;
+			wishPill.y = y;
+			content.addChild(wishPill);
+			if (wishPill.width > maxW)
+				maxW = wishPill.width;
+			y += wishPill.height + 6;
+		}
+
 		// Header: [Tier] Score/100 RollLabel
-		var tierPill = makePill(res.tier, accent, 0x10131A, 13, true);
+		var tierColor = Evaluator.tierColor(res.tier);
+		var tierPill = makePill(res.tier, tierColor, 0x10131A, 13, true);
 		tierPill.x = PAD;
 		tierPill.y = y;
 		content.addChild(tierPill);
@@ -405,6 +418,41 @@ class EvalPanel extends Sprite {
 		tf.defaultTextFormat = new TextFormat("_sans", size, color, bold);
 		tf.text = text;
 		return tf;
+	}
+
+	static function makeWishlistBanner(text:String):Sprite {
+		var s = new Sprite();
+		s.mouseEnabled = false;
+		s.mouseChildren = false;
+		var tf = makeText(text, 12, 0xFFF59D, true);
+		tf.x = 24;
+		tf.y = 2;
+		var w = tf.width + 32;
+		var h = tf.height + 4;
+		s.graphics.lineStyle(1.5, 0xFFD54F, 0.98);
+		s.graphics.beginFill(0x453008, 1.0);
+		s.graphics.drawRoundRect(0, 0, w, h, 5, 5);
+		s.graphics.endFill();
+		// Crisp vector 5-point gold star
+		var cx = 12.0;
+		var cy = h / 2.0;
+		var rOut = 6.5;
+		var rIn = 2.8;
+		s.graphics.lineStyle(1, 0x3E2723, 0.9);
+		s.graphics.beginFill(0xFFD54F, 1.0);
+		for (i in 0...10) {
+			var ang = -Math.PI / 2.0 + i * Math.PI / 5.0;
+			var r = (i % 2 == 0) ? rOut : rIn;
+			var px = cx + Math.cos(ang) * r;
+			var py = cy + Math.sin(ang) * r;
+			if (i == 0)
+				s.graphics.moveTo(px, py);
+			else
+				s.graphics.lineTo(px, py);
+		}
+		s.graphics.endFill();
+		s.addChild(tf);
+		return s;
 	}
 
 	static function makePill(text:String, bg:Int, fg:Int, size:Int, bold:Bool, border:Int = -1):Sprite {

@@ -1,10 +1,11 @@
-package mods.weapon_evaluator.ui;
+package mods.build_gear_advisor.ui;
 
 import mods.api.Context;
-import mods.weapon_evaluator.Evaluator;
-import mods.weapon_evaluator.LocaleText;
-import mods.weapon_evaluator.RatingsDb;
-import mods.weapon_evaluator.ui.IconLoader;
+import mods.build_gear_advisor.Evaluator;
+import mods.build_gear_advisor.LocaleText;
+import mods.build_gear_advisor.RatingsDb;
+import mods.build_gear_advisor.ui.DropdownMenu;
+import mods.build_gear_advisor.ui.IconLoader;
 import openfl.display.Sprite;
 import openfl.events.MouseEvent;
 import openfl.text.TextField;
@@ -36,22 +37,24 @@ class TrainingWindow extends Sprite {
 	public var selectedHero:String = "";
 	public var milestoneIdx:Int = 0;
 	public var confirmOpen(get, never):Bool;
+	public var dropdownOpen(get, never):Bool;
 
 	var onClose:Void->Void;
-	var onCycleHero:Void->Void;
-	var onCycleProfile:Void->Void;
+	var onSelectHero:String->Void;
+	var onSelectProfile:String->Void;
 	var onRefresh:Void->Void;
 	var onApplyBuild:(String, String, Array<Int>, Bool) -> Void;
 	var onSetAutoTrain:(String, String) -> Void;
 	var body:Sprite;
+	var dropdown:DropdownMenu;
 	var confirmLayer:Sprite;
 
-	public function new(onClose:Void->Void, onCycleHero:Void->Void, onCycleProfile:Void->Void, onRefresh:Void->Void,
+	public function new(onClose:Void->Void, onSelectHero:String->Void, onSelectProfile:String->Void, onRefresh:Void->Void,
 			onApplyBuild:(String, String, Array<Int>, Bool) -> Void, onSetAutoTrain:(String, String) -> Void) {
 		super();
 		this.onClose = onClose;
-		this.onCycleHero = onCycleHero;
-		this.onCycleProfile = onCycleProfile;
+		this.onSelectHero = onSelectHero;
+		this.onSelectProfile = onSelectProfile;
 		this.onRefresh = onRefresh;
 		this.onApplyBuild = onApplyBuild;
 		this.onSetAutoTrain = onSetAutoTrain;
@@ -60,9 +63,21 @@ class TrainingWindow extends Sprite {
 		body = new Sprite();
 		addChild(body);
 
+		dropdown = new DropdownMenu(WIN_W, WIN_H, PAD);
+		addChild(dropdown);
+
 		confirmLayer = new Sprite();
 		confirmLayer.visible = false;
 		addChild(confirmLayer);
+	}
+
+	function get_dropdownOpen():Bool {
+		return dropdown != null && dropdown.isOpen;
+	}
+
+	public function closeDropdown():Void {
+		if (dropdown != null)
+			dropdown.close();
 	}
 
 	function get_confirmOpen():Bool {
@@ -80,7 +95,8 @@ class TrainingWindow extends Sprite {
 
 	public function refresh(ctx:Context, heroName:String, profile:String, guide:HeroStatGuide, currentLevel:Int, currentAsc:Int,
 			currentStats:Array<Int>, earnedPoints:Int = 0, isSelectedInTraining:Bool = false, playerGems:Int = 0, busyMessage:String = "",
-			autoTrainProfile:String = ""):Void {
+			autoTrainProfile:String = "", heroNames:Array<String> = null):Void {
+		closeDropdown();
 		closeConfirm();
 		while (body.numChildren > 0)
 			body.removeChildAt(0);
@@ -115,32 +131,52 @@ class TrainingWindow extends Sprite {
 		closeBtn.y = PAD - 3;
 		body.addChild(closeBtn);
 
-		// Controls row
+		// Controls row (Hero + Profile + Level/Ascension dropdowns)
 		var fy = PAD + 34;
 		var fx = PAD;
 
-		var heroBtn = makeButton(LocaleText.t("Hero: ", "Heroe: ") + heroName, 0x1F3A52, 0xE1F5FE, 190, 28, function() {
-			milestoneIdx = 0;
-			if (onCycleHero != null)
-				onCycleHero();
+		var heroBtnX = fx;
+		var heroBtn = makeHeroButton(ctx, heroName, truncate(heroName, 15) + " v", 0x1F3A52, 0xE1F5FE, 198, 28, function() {
+			var opts:Array<DropdownOption> = [];
+			if (heroNames != null) {
+				for (hn in heroNames) {
+					var h = hn;
+					opts.push(DropdownOption.hero(h, 0xE0E6ED, RatingsDb.normalizeKey(h) == RatingsDb.normalizeKey(heroName), h, function() {
+						milestoneIdx = 0;
+						if (onSelectHero != null)
+							onSelectHero(h);
+					}));
+				}
+			}
+			dropdown.show(ctx, "hero", heroBtnX, fy + 30, 212, opts);
 		});
 		heroBtn.x = fx;
 		heroBtn.y = fy;
 		body.addChild(heroBtn);
-		fx += 198;
+		fx += 206;
 
-		var profBtn = makeButton(LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile), 0x2A3244, 0xFFD54F, 162, 28, function() {
-			milestoneIdx = 0;
-			if (onCycleProfile != null)
-				onCycleProfile();
-		});
+		var profBtnX = fx;
+		var profBtn = makeButton(LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile) + " v", 0x2A3244, 0xFFD54F, 168, 28,
+			function() {
+				var profs = [Evaluator.PROFILE_ULT_DPS, Evaluator.PROFILE_ULT_TANK, Evaluator.PROFILE_LEVELING];
+				var opts:Array<DropdownOption> = [];
+				for (p in profs) {
+					var pf = p;
+					opts.push(DropdownOption.text(LocaleText.profileName(pf), 0xFFD54F, profile == pf, function() {
+						milestoneIdx = 0;
+						if (onSelectProfile != null)
+							onSelectProfile(pf);
+					}));
+				}
+				dropdown.show(ctx, "profile", profBtnX, fy + 30, 168, opts);
+			});
 		profBtn.x = fx;
 		profBtn.y = fy;
 		body.addChild(profBtn);
-		fx += 174;
+		fx += 176;
 
-		// Milestone / Level / Ascension selector (< [Label] >)
-		var prevBtn = makeButton("<", milestoneIdx > 0 ? 0x2A3244 : 0x1A1F2B, milestoneIdx > 0 ? 0xFFFFFF : 0x546E7A, 30, 28, function() {
+		// Milestone / Level / Ascension selector (< [Label v] >)
+		var prevBtn = makeButton("<", milestoneIdx > 0 ? 0x2A3244 : 0x1A1F2B, milestoneIdx > 0 ? 0xFFFFFF : 0x546E7A, 28, 28, function() {
 			if (milestoneIdx > 0) {
 				milestoneIdx--;
 				if (onRefresh != null)
@@ -150,17 +186,32 @@ class TrainingWindow extends Sprite {
 		prevBtn.x = fx;
 		prevBtn.y = fy;
 		body.addChild(prevBtn);
-		fx += 34;
+		fx += 32;
 
-		var msLbl = LocaleText.spanish ? activeMs.labelEs : activeMs.labelEn;
-		var msBox = makeButton(msLbl, activeMs.isCurrentHero ? 0x1B3B24 : 0x2D2618, activeMs.isCurrentHero ? 0x81C784 : 0xFFD54F, 280, 28, null);
+		var msBoxX = fx;
+		var msLbl = (LocaleText.spanish ? activeMs.labelEs : activeMs.labelEn) + " v";
+		var msBox = makeButton(msLbl, activeMs.isCurrentHero ? 0x1B3B24 : 0x2D2618, activeMs.isCurrentHero ? 0x81C784 : 0xFFD54F, 274, 28,
+			function() {
+				var opts:Array<DropdownOption> = [];
+				for (mIdx in 0...milestones.length) {
+					var ms = milestones[mIdx];
+					var targetIdx = mIdx;
+					opts.push(DropdownOption.text(LocaleText.spanish ? ms.labelEs : ms.labelEn, ms.isCurrentHero ? 0x81C784 : 0xFFD54F,
+						mIdx == milestoneIdx, function() {
+							milestoneIdx = targetIdx;
+							if (onRefresh != null)
+								onRefresh();
+						}));
+				}
+				dropdown.show(ctx, "milestone", msBoxX, fy + 30, 274, opts);
+			});
 		msBox.x = fx;
 		msBox.y = fy;
 		body.addChild(msBox);
-		fx += 284;
+		fx += 278;
 
 		var nextBtn = makeButton(">", milestoneIdx < milestones.length - 1 ? 0x2A3244 : 0x1A1F2B,
-			milestoneIdx < milestones.length - 1 ? 0xFFFFFF : 0x546E7A, 30, 28, function() {
+			milestoneIdx < milestones.length - 1 ? 0xFFFFFF : 0x546E7A, 28, 28, function() {
 				if (milestoneIdx < milestones.length - 1) {
 					milestoneIdx++;
 					if (onRefresh != null)
@@ -731,6 +782,34 @@ class TrainingWindow extends Sprite {
 		}
 
 		return list;
+	}
+
+	static function truncate(s:String, maxLen:Int):String {
+		if (s == null)
+			return "";
+		return s.length > maxLen ? (s.substr(0, maxLen - 2) + "..") : s;
+	}
+
+	static function makeHeroButton(ctx:Context, heroName:String, label:String, bg:Int, fg:Int, w:Float, h:Float, onClick:Void->Void):Sprite {
+		var btn = new Sprite();
+		btn.buttonMode = onClick != null;
+		btn.mouseChildren = false;
+		btn.graphics.lineStyle(1, fg, 0.5);
+		btn.graphics.beginFill(bg, 1.0);
+		btn.graphics.drawRoundRect(0, 0, w, h, 5, 5);
+		btn.graphics.endFill();
+
+		var tf = makeText(label, 12, fg, true);
+		var totalW = 20 + 6 + tf.width;
+		var startX = Math.max(6, Math.round((w - totalW) / 2));
+		IconLoader.attachHeroIcon(ctx, heroName, 20.0, btn, startX, Math.round((h - 20) / 2));
+		tf.x = startX + 26;
+		tf.y = Math.round((h - tf.height) / 2);
+		btn.addChild(tf);
+
+		if (onClick != null)
+			btn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) onClick());
+		return btn;
 	}
 
 	static function makeText(text:String, size:Int, color:Int, bold:Bool):TextField {

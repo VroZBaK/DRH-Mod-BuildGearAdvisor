@@ -1,8 +1,8 @@
 {
-  "id": "weapon_evaluator",
+  "id": "build_gear_advisor",
   "name": "Build & Gear Advisor",
   "description": "Weapon rater (0-100), shop calendar, build optimizer, Training stats guide, 1-click retrain & auto-leveling.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "VroZ",
   "api": "1.8",
   "drh": "21",

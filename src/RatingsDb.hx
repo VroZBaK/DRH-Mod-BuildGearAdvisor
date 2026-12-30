@@ -1,4 +1,4 @@
-package mods.weapon_evaluator;
+package mods.build_gear_advisor;
 
 import haxe.Json;
 import sys.FileSystem;
@@ -267,6 +267,20 @@ class RatingsDb {
 		};
 	}
 
+	public static function heroOrderIndex(name:String):Int {
+		return switch (normalizeKey(name)) {
+			case "BERSERKER": 0;
+			case "RANGER": 1;
+			case "SORCERER": 2;
+			case "BATTLE CHEF" | "BATTLE_CHEF" | "CHEF": 3;
+			case "VAMPIRE HUNTER" | "VAMPIRE_HUNTER": 4;
+			case "GHOST SAMURAI" | "GHOST_SAMURAI": 5;
+			case "PYROMANCER": 6;
+			case "DRAGON KNIGHT" | "DRAGON_KNIGHT": 7;
+			default: 99;
+		};
+	}
+
 	public static function normalizeKey(raw:String):String {
 		if (raw == null)
 			return "";
@@ -422,7 +436,9 @@ class RatingsDb {
 					buildsByHero.set(normalizeKey(heroKey), profMap);
 					heroNames.push(heroKey);
 				}
-				heroNames.sort(Reflect.compare);
+				heroNames.sort(function(a:String, b:String):Int {
+					return heroOrderIndex(a) - heroOrderIndex(b);
+				});
 			}
 
 			var statBlock:Dynamic = Reflect.field(parsed, "statBuilds");

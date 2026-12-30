@@ -1,42 +1,89 @@
-package mods.weapon_evaluator.ui;
+package mods.build_gear_advisor.ui;
 
 import mods.api.Context;
-import mods.weapon_evaluator.LocaleText;
-import mods.weapon_evaluator.RatingsDb;
-import mods.weapon_evaluator.ui.IconLoader;
+import mods.build_gear_advisor.Evaluator;
+import mods.build_gear_advisor.LocaleText;
+import mods.build_gear_advisor.RatingsDb;
+import mods.build_gear_advisor.ui.DropdownMenu;
+import mods.build_gear_advisor.ui.IconLoader;
 import openfl.display.Sprite;
 import openfl.events.MouseEvent;
 import openfl.text.TextField;
 import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 
+typedef PetEquipStatus = {
+	var bestOwnedUid:Int;
+	var bestOwnedName:String;
+	var alreadyEquipped:Bool;
+	var equippedName:String;
+	var canEquip:Bool;
+}
+
+typedef ConsumableSlotStatus = {
+	var gmId:Int;
+	var name:String;
+	var icon:String;
+	var stockCount:Int;
+	var equipped:Bool;
+}
+
+typedef ConsumablesEquipStatus = {
+	var slots:Array<ConsumableSlotStatus>;
+	var allEquipped:Bool;
+	var hasMissingInStock:Bool;
+	var canEquipNow:Bool;
+	var heroOwned:Bool;
+}
+
 class BuildsWindow extends Sprite {
 	public static inline final WIN_W = 980.0;
-	public static inline final WIN_H = 655.0;
+	public static inline final WIN_H = 740.0;
 	static inline final PAD = 14.0;
 
 	public var selectedHero:String = "";
+	public var dropdownOpen(get, never):Bool;
 
 	var onClose:Void->Void;
-	var onCycleHero:Void->Void;
-	var onCycleProfile:Void->Void;
+	var onSelectHero:String->Void;
+	var onSelectProfile:String->Void;
 	var onOpenPlanner:Void->Void;
+	var onEquipPet:(String, Int) -> Void;
+	var onEquipConsumables:(String, Array<Int>) -> Void;
 	var body:Sprite;
+	var dropdown:DropdownMenu;
 
-	public function new(onClose:Void->Void, onCycleHero:Void->Void, onCycleProfile:Void->Void, onOpenPlanner:Void->Void) {
+	public function new(onClose:Void->Void, onSelectHero:String->Void, onSelectProfile:String->Void, onOpenPlanner:Void->Void,
+			onEquipPet:(String, Int) -> Void, onEquipConsumables:(String, Array<Int>) -> Void) {
 		super();
 		this.onClose = onClose;
-		this.onCycleHero = onCycleHero;
-		this.onCycleProfile = onCycleProfile;
+		this.onSelectHero = onSelectHero;
+		this.onSelectProfile = onSelectProfile;
 		this.onOpenPlanner = onOpenPlanner;
+		this.onEquipPet = onEquipPet;
+		this.onEquipConsumables = onEquipConsumables;
 		visible = false;
 
 		body = new Sprite();
 		addChild(body);
+
+		dropdown = new DropdownMenu(WIN_W, WIN_H, PAD);
+		addChild(dropdown);
+	}
+
+	function get_dropdownOpen():Bool {
+		return dropdown != null && dropdown.isOpen;
+	}
+
+	public function closeDropdown():Void {
+		if (dropdown != null)
+			dropdown.close();
 	}
 
 	public function refresh(ctx:Context, heroName:String, profile:String, builds:Array<HeroBuild>, familyByWeaponId:Map<Int, String>,
-			db:RatingsDb, equippedWeaponIds:Map<Int, Bool>):Void {
+			db:RatingsDb, equippedWeaponIds:Map<Int, Bool>, petStatus:PetEquipStatus = null, conStatus:ConsumablesEquipStatus = null,
+			heroNames:Array<String> = null):Void {
+		closeDropdown();
 		while (body.numChildren > 0)
 			body.removeChildAt(0);
 
@@ -73,29 +120,48 @@ class BuildsWindow extends Sprite {
 		closeBtn.y = PAD - 2;
 		body.addChild(closeBtn);
 
-		// Controls row
+		// Controls row (Hero + Profile dropdowns with hero portraits)
 		var fy = PAD + 30;
 		var fx = PAD;
 
-		var heroBtnTxt = LocaleText.t("Hero: ", "Heroe: ") + (heroName != "" ? heroName : "Pyromancer");
-		var heroBtn = makeButton(heroBtnTxt, 0x1F3A52, 0xE1F5FE, 180, 24, function() {
-			if (onCycleHero != null)
-				onCycleHero();
+		var curHero = heroName != "" ? heroName : "Pyromancer";
+		var heroBtnX = fx;
+		var heroBtn = makeHeroButton(ctx, curHero, truncate(curHero, 15) + " v", 0x1F3A52, 0xE1F5FE, 192, 26, function() {
+			var opts:Array<DropdownOption> = [];
+			if (heroNames != null) {
+				for (hn in heroNames) {
+					var h = hn;
+					opts.push(DropdownOption.hero(h, 0xE0E6ED, RatingsDb.normalizeKey(h) == RatingsDb.normalizeKey(curHero), h, function() {
+						if (onSelectHero != null)
+							onSelectHero(h);
+					}));
+				}
+			}
+			dropdown.show(ctx, "hero", heroBtnX, fy + 28, 210, opts);
 		});
 		heroBtn.x = fx;
 		heroBtn.y = fy;
 		body.addChild(heroBtn);
-		fx += 188;
+		fx += 200;
 
-		var profBtnTxt = LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile);
-		var profBtn = makeButton(profBtnTxt, 0x2A3244, 0xFFD54F, 150, 24, function() {
-			if (onCycleProfile != null)
-				onCycleProfile();
+		var profBtnX = fx;
+		var profBtnTxt = LocaleText.t("Profile: ", "Perfil: ") + LocaleText.profileName(profile) + " v";
+		var profBtn = makeButton(profBtnTxt, 0x2A3244, 0xFFD54F, 162, 26, function() {
+			var profs = [Evaluator.PROFILE_ULT_DPS, Evaluator.PROFILE_ULT_TANK, Evaluator.PROFILE_LEVELING];
+			var opts:Array<DropdownOption> = [];
+			for (p in profs) {
+				var pf = p;
+				opts.push(DropdownOption.text(LocaleText.profileName(pf), 0xFFD54F, profile == pf, function() {
+					if (onSelectProfile != null)
+						onSelectProfile(pf);
+				}));
+			}
+			dropdown.show(ctx, "profile", profBtnX, fy + 28, 162, opts);
 		});
 		profBtn.x = fx;
 		profBtn.y = fy;
 		body.addChild(profBtn);
-		fx += 158;
+		fx += 170;
 
 		var legendHint = makeText(LocaleText.t("Ordered best-to-alternative  |  Non-stacking legendaries never repeated",
 			"Ordenadas de mejor a alternativa  |  Legendarios que no stackean sin repetir"), 10, 0x78909C, false);
@@ -257,12 +323,219 @@ class BuildsWindow extends Sprite {
 			}
 		}
 
+		// Pet & Consumables Meta Card (real DB_GameMaster stats + official smoothed icons + 1-click equip)
+		renderPetConsumablesCard(ctx, body, heroName, profile, y, petStatus, conStatus);
+
 		// Footer
 		var foot = makeText(LocaleText.t("Green [EQ] = you already have that weapon equipped. Press Esc to close.",
 			"Verde [EQ] = ya tenes esa arma equipada. Esc para cerrar."), 10, 0x607D8B, false);
 		foot.x = PAD;
-		foot.y = WIN_H - 26;
+		foot.y = WIN_H - 22;
 		body.addChild(foot);
+	}
+
+	function renderPetConsumablesCard(ctx:Context, parent:Sprite, heroName:String, profile:String, y:Float, petStatus:PetEquipStatus,
+			conStatus:ConsumablesEquipStatus):Void {
+		var cardW = WIN_W - PAD * 2;
+		var cardH = 84.0;
+		var card = new Sprite();
+		card.x = PAD;
+		card.y = y + 2;
+		card.graphics.lineStyle(1, 0x26A69A, 0.78);
+		card.graphics.beginFill(0x111C22, 0.94);
+		card.graphics.drawRoundRect(0, 0, cardW, cardH, 7, 7);
+		card.graphics.endFill();
+		parent.addChild(card);
+
+		var hk = RatingsDb.normalizeKey(heroName);
+		var isManaHeavy = (hk == "PYROMANCER" || hk == "SORCERER" || hk == "GHOST SAMURAI" || hk == "GHOST_SAMURAI" || hk == "DRAGON KNIGHT"
+			|| hk == "DRAGON_KNIGHT" || hk == "RANGER");
+
+		var pet1Icon = "avatar_killer_bunny";
+		var pet1Name = "Vorpal Bunny / Furfball";
+		var pet2Icon = "avatar_rhino";
+		var pet2Name = "War Rhino";
+		var petNote = "";
+
+		var c1Icon = "db_itemsCon_mana";
+		var c1Name = "Mana Potion / Keg";
+		var c2Icon = "db_itemsCon_attackPower";
+		var c2Name = "Attack Power (+100%)";
+
+		if (profile == Evaluator.PROFILE_LEVELING) {
+			pet1Icon = "avatar_nightwolf";
+			pet1Name = "Night Wolf / Shadow Wolf";
+			pet2Icon = "avatar_dragon";
+			pet2Name = "Flame / Venom Dragon";
+			petNote = LocaleText.t("Wolves auto-collect XP & Gold stars (700 spd)!", "Lobos juntan estrellas XP y Oro solos (vel. 700)!");
+			c1Icon = "db_itemsCon_health_shot";
+			c1Name = "Health Shot / Pot";
+			c2Icon = isManaHeavy ? "db_itemsCon_mana_shot" : "db_itemsCon_speed";
+			c2Name = isManaHeavy ? "Mana Shot / Pot" : "Move Speed-Up";
+		} else if (profile == Evaluator.PROFILE_ULT_TANK) {
+			pet1Icon = "avatar_killer_bunny";
+			pet1Name = "Vorpal Bunny / Furfball";
+			pet2Icon = "avatar_rhino";
+			pet2Name = "War Rhino (50% DEF)";
+			petNote = LocaleText.t("Bunny: 1000 HP + 10s respawn | Rhino: 50% DEF + CC.", "Bunny: 1000 HP + 10s respawn | Rhino: 50% DEF + CC.");
+			c1Icon = "db_itemsCon_health_party";
+			c1Name = "Health Keg / Pot";
+			c2Icon = "db_itemsCon_defense";
+			c2Name = "Defense-Up (60s)";
+		} else {
+			pet1Icon = "avatar_killer_bunny";
+			pet1Name = "Vorpal Bunny / Furfball";
+			pet2Icon = "avatar_greenDragon";
+			pet2Name = "Venom Dragon / Rhino";
+			petNote = LocaleText.t("Bunny survives high UR (1000 HP, 10s respawn, Stun immune).", "Bunny aguanta UR alto (1000 HP, 10s respawn, inmune Stun).");
+			c1Icon = isManaHeavy ? "db_itemsCon_mana" : "db_itemsCon_attackPower";
+			c1Name = isManaHeavy ? "Mana Keg / Potion" : "Attack Power (+100%)";
+			c2Icon = isManaHeavy ? "db_itemsCon_attackPower" : "db_itemsCon_DBuster";
+			c2Name = isManaHeavy ? "Attack Power (+100%)" : "Buster / Health Pot";
+		}
+
+		// Left half: Pet guide + 1-click Equip Pet
+		var divX = 486.0;
+		var petHdr = makeText(LocaleText.t("PET (" + LocaleText.profileName(profile) + ")", "MASCOTA (" + LocaleText.profileName(profile) + ")"),
+			10, 0x80CBC4, true);
+		petHdr.x = 12;
+		petHdr.y = 8;
+		card.addChild(petHdr);
+
+		if (petStatus != null) {
+			if (petStatus.alreadyEquipped) {
+				var eqLbl = "EQ: " + truncate(petStatus.equippedName, 16);
+				var eqPill = makePill(eqLbl, 0x1D3B26, 0x81C784, 10, true, 0x4CAF50);
+				eqPill.x = divX - eqPill.width - 10;
+				eqPill.y = 6;
+				card.addChild(eqPill);
+			} else if (petStatus.canEquip && petStatus.bestOwnedUid > 0) {
+				var pUid = petStatus.bestOwnedUid;
+				var btnLbl = LocaleText.t("Equip ", "Equipar ") + truncate(petStatus.bestOwnedName, 14);
+				var pBtn = makeButton(btnLbl, 0x1B4628, 0x69F0AE, 152, 22, function() {
+					if (onEquipPet != null)
+						onEquipPet(heroName, pUid);
+				});
+				pBtn.x = divX - 152 - 10;
+				pBtn.y = 5;
+				card.addChild(pBtn);
+			} else if (petStatus.bestOwnedUid == 0) {
+				var missPill = makePill(LocaleText.t("Not owned", "No tenes pet meta"), 0x1C222D, 0x78909C, 9, false, 0x37474F);
+				missPill.x = divX - missPill.width - 10;
+				missPill.y = 7;
+				card.addChild(missPill);
+			}
+		}
+
+		IconLoader.attachPetIcon(ctx, pet1Icon, 28.0, card, 12, 30);
+		var p1Tf = makeText("#1 " + pet1Name, 11, 0xFFD54F, true);
+		p1Tf.x = 44;
+		p1Tf.y = 32;
+		card.addChild(p1Tf);
+
+		IconLoader.attachPetIcon(ctx, pet2Icon, 24.0, card, p1Tf.x + p1Tf.width + 10, 32);
+		var p2Tf = makeText("Alt: " + truncate(pet2Name, 18), 10, 0xCFD8DC, false);
+		p2Tf.x = p1Tf.x + p1Tf.width + 38;
+		p2Tf.y = 35;
+		card.addChild(p2Tf);
+
+		var pNoteTf = makeText(petNote, 10, 0x90A4AE, false);
+		pNoteTf.x = 12;
+		pNoteTf.y = 63;
+		card.addChild(pNoteTf);
+
+		// Vertical divider
+		card.graphics.lineStyle(1, 0x26444A, 0.85);
+		card.graphics.moveTo(divX, 8);
+		card.graphics.lineTo(divX, cardH - 8);
+
+		// Right half: Equippable Consumables (Slots [1] & [2] — bombs are always available)
+		var conHdr = makeText(LocaleText.t("EQUIPPABLE POTIONS [1] & [2]", "POCIONES EQUIPABLES [1] Y [2]"), 10, 0x80CBC4, true);
+		conHdr.x = divX + 12;
+		conHdr.y = 8;
+		card.addChild(conHdr);
+
+		if (conStatus != null && conStatus.heroOwned) {
+			if (conStatus.allEquipped) {
+				var cEq = makePill("EQ (2/2)", 0x1D3B26, 0x81C784, 10, true, 0x4CAF50);
+				cEq.x = cardW - cEq.width - 10;
+				cEq.y = 6;
+				card.addChild(cEq);
+			} else if (conStatus.hasMissingInStock) {
+				var idsToEquip = [for (s in conStatus.slots) s.gmId];
+				var cBtnLbl = conStatus.canEquipNow ? LocaleText.t("Equip Potions", "Equipar Pociones") : LocaleText.t("Open Inventory",
+					"Abri Inventario");
+				var cBtn = makeButton(cBtnLbl, conStatus.canEquipNow ? 0x1B4628 : 0x222938, conStatus.canEquipNow ? 0x69F0AE : 0xB0BEC5, 132, 22,
+					function() {
+						if (onEquipConsumables != null)
+							onEquipConsumables(heroName, idsToEquip);
+					});
+				cBtn.x = cardW - 132 - 10;
+				cBtn.y = 5;
+				card.addChild(cBtn);
+			} else {
+				var noStock = makePill(LocaleText.t("No stock", "Sin stock"), 0x1C222D, 0x78909C, 9, false, 0x37474F);
+				noStock.x = cardW - noStock.width - 10;
+				noStock.y = 7;
+				card.addChild(noStock);
+			}
+		}
+
+		var cx = divX + 12;
+		if (conStatus != null && conStatus.slots != null && conStatus.slots.length > 0) {
+			for (i in 0...conStatus.slots.length) {
+				var st = conStatus.slots[i];
+				var slPill = makePill(Std.string(i + 1), 0x232938, 0xCFD8DC, 10, true, 0x3E4B66);
+				slPill.x = cx;
+				slPill.y = 35;
+				card.addChild(slPill);
+				cx += slPill.width + 4;
+
+				IconLoader.attachItemIcon(ctx, st.icon, 26.0, card, cx, 30);
+				cx += 29;
+
+				var lbl = truncate(st.name, 16) + (st.stockCount > 0 ? (" x" + st.stockCount) : "");
+				var cTf = makeText(lbl, 10, st.equipped ? 0x81C784 : (st.stockCount > 0 ? 0xFFFFFF : 0x78909C), true);
+				cTf.x = cx;
+				cTf.y = 35;
+				card.addChild(cTf);
+				cx += cTf.width + 6;
+
+				if (st.equipped) {
+					var eqP = makePill("EQ", 0x1D3B26, 0x81C784, 9, true, 0x4CAF50);
+					eqP.x = cx;
+					eqP.y = 36;
+					card.addChild(eqP);
+					cx += eqP.width + 8;
+				} else {
+					cx += 8;
+				}
+			}
+		} else {
+			var fallbackItems = [
+				{slot: "1", icon: c1Icon, name: c1Name},
+				{slot: "2", icon: c2Icon, name: c2Name}
+			];
+			for (it in fallbackItems) {
+				var slPill = makePill(it.slot, 0x232938, 0xCFD8DC, 10, true, 0x3E4B66);
+				slPill.x = cx;
+				slPill.y = 35;
+				card.addChild(slPill);
+				cx += slPill.width + 4;
+				IconLoader.attachItemIcon(ctx, it.icon, 26.0, card, cx, 30);
+				var cTf = makeText(it.name, 10, 0xFFFFFF, true);
+				cTf.x = cx + 29;
+				cTf.y = 35;
+				card.addChild(cTf);
+				cx = cTf.x + cTf.width + 14;
+			}
+		}
+
+		var bombNote = makeText(LocaleText.t("Health / Party Bombs don't need equipping (always available).",
+			"Las bombas (Health / Party Bomb) no se equipan, estan siempre disponibles."), 10, 0x90A4AE, false);
+		bombNote.x = divX + 12;
+		bombNote.y = 63;
+		card.addChild(bombNote);
 	}
 
 	static function truncate(s:String, maxLen:Int):String {
@@ -297,6 +570,28 @@ class BuildsWindow extends Sprite {
 		s.graphics.endFill();
 		s.addChild(tf);
 		return s;
+	}
+
+	static function makeHeroButton(ctx:Context, heroName:String, label:String, bg:Int, fg:Int, w:Float, h:Float, onClick:Void->Void):Sprite {
+		var btn = new Sprite();
+		btn.buttonMode = onClick != null;
+		btn.mouseChildren = false;
+		btn.graphics.lineStyle(1, fg, 0.5);
+		btn.graphics.beginFill(bg, 1.0);
+		btn.graphics.drawRoundRect(0, 0, w, h, 5, 5);
+		btn.graphics.endFill();
+
+		var tf = makeText(label, 11, fg, true);
+		var totalW = 20 + 6 + tf.width;
+		var startX = Math.max(6, Math.round((w - totalW) / 2));
+		IconLoader.attachHeroIcon(ctx, heroName, 20.0, btn, startX, Math.round((h - 20) / 2));
+		tf.x = startX + 26;
+		tf.y = Math.round((h - tf.height) / 2);
+		btn.addChild(tf);
+
+		if (onClick != null)
+			btn.addEventListener(MouseEvent.CLICK, function(_:MouseEvent) onClick());
+		return btn;
 	}
 
 	static function makeButton(label:String, bg:Int, fg:Int, w:Float, h:Float, onClick:Void->Void):Sprite {

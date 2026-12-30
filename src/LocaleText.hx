@@ -1,4 +1,4 @@
-package mods.weapon_evaluator;
+package mods.build_gear_advisor;
 
 class LocaleText {
 	public static var spanish:Bool = true;

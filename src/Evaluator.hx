@@ -1,6 +1,6 @@
-package mods.weapon_evaluator;
+package mods.build_gear_advisor;
 
-import mods.weapon_evaluator.RatingsDb;
+import mods.build_gear_advisor.RatingsDb;
 
 class ModEntry {
 	public var type:String;
@@ -93,6 +93,7 @@ class EvalResult {
 	public var stackWarningLine:String = "";
 	public var shopForecastLine:String = "";
 	public var shopForecastBest:Bool = false;
+	public var wishlistTag:String = "";
 	public var comparisons:Array<CompareRow> = [];
 
 	public function new(weaponId:Int, profile:String, score:Int, tier:String, weaponLineTier:String, subRole:String, matchedRank:Int,
@@ -138,6 +139,7 @@ class EvalResult {
 			stackWarningLine,
 			shopForecastLine,
 			shopForecastBest ? "1" : "0",
+			wishlistTag,
 			iconNames.join(",")
 		];
 		for (c in comparisons) {
@@ -173,7 +175,7 @@ class Evaluator {
 	}
 
 	public function evaluate(weaponId:Int, regularMods:Array<ModEntry>, legendary:ModEntry, profile:String = PROFILE_ULT_DPS,
-			weaponLevel:Int = -1):EvalResult {
+			weaponLevel:Int = -1, heroMaxLevel:Int = 100, heroCurLevel:Int = -1):EvalResult {
 		var icons:Array<String> = [];
 		for (m in regularMods) {
 			if (m != null && m.iconName != "")
@@ -186,8 +188,9 @@ class Evaluator {
 		var legConst = legendary != null ? RatingsDb.normalizeKey(legendary.constant) : "";
 		var rule = db.getWeapon(weaponId);
 		var hasLeg = legendary != null;
+		var cap = heroMaxLevel < 100 ? 100 : (heroMaxLevel > 150 ? 150 : heroMaxLevel);
 		if (rule == null) {
-			var legEval = scoreLegendary(legendary, null, profile, weaponLevel);
+			var legEval = scoreLegendary(legendary, null, profile, weaponLevel, cap, heroCurLevel);
 			var unratedLine = LocaleText.t("Not in ratings.json yet", "Sin datos en ratings.json");
 			return new EvalResult(weaponId, profile, 0, "?", "?", "", 0, unratedLine, unratedLine, [], "", [], legEval.text, legConst, legIcon,
 				hasLeg ? ("Leg +" + legEval.points) : "", false, hasLeg, icons);
@@ -275,11 +278,20 @@ class Evaluator {
 		var effLineTier = rule.effectiveTier(profile);
 		var linePts = weaponTierPoints(effLineTier);
 
-		// 3. Legendary score (up to 15 pts), profile & level aware
-		var legEval = scoreLegendary(legendary, rule, profile, weaponLevel);
+		// 3. Legendary score (up to 15 pts), profile & hero-cap aware
+		var legEval = scoreLegendary(legendary, rule, profile, weaponLevel, cap, heroCurLevel);
 		var legPts = legEval.points;
 
-		var total = comboPts + linePts + legPts;
+		// 4. Ascension / Max-Level scaling penalty for Ultimate profiles (DRH Power scales as Level^1.5)
+		var lvlPenalty = 0;
+		if (profile != PROFILE_LEVELING && weaponLevel > 0 && weaponLevel < cap) {
+			var powerRatio = Math.pow(weaponLevel / cap, 1.5);
+			lvlPenalty = Math.round((1.0 - powerRatio) * 40.0);
+			if (lvlPenalty > 28)
+				lvlPenalty = 28;
+		}
+
+		var total = comboPts + linePts + legPts - lvlPenalty;
 		if (total > 100)
 			total = 100;
 		if (total < 0)
@@ -287,6 +299,8 @@ class Evaluator {
 
 		var tier = tierFromScore(total);
 		var breakdown = "Roll " + comboPts + "/70  |  Base " + linePts + "/15  |  Leg " + legPts + "/15";
+		if (lvlPenalty > 0)
+			breakdown += "  |  " + LocaleText.t("Lv ", "Nv ") + weaponLevel + "/" + cap + " (-" + lvlPenalty + ")";
 
 		return new EvalResult(weaponId, profile, total, tier, effLineTier, subRole, matchedRank, comboLine, comboPrefix, comboMods, bisHint,
 			bisPairs, legEval.text, legConst, legIcon, breakdown, true, hasLeg, icons);
@@ -390,7 +404,8 @@ class Evaluator {
 			reason);
 	}
 
-	function scoreLegendary(legendary:ModEntry, rule:WeaponRule, profile:String, weaponLevel:Int):{points:Int, text:String} {
+	function scoreLegendary(legendary:ModEntry, rule:WeaponRule, profile:String, weaponLevel:Int, heroMaxLevel:Int,
+			heroCurLevel:Int):{points:Int, text:String} {
 		if (legendary == null)
 			return {points: 0, text: ""};
 		var lr = db.getLegendary(legendary.constant, legendary.displayName);
@@ -398,7 +413,9 @@ class Evaluator {
 		var note = "";
 
 		var cKey = RatingsDb.normalizeKey(legendary.constant);
-		if (cKey == "BRAIN_TRUST" && weaponLevel >= HIGH_LEVEL_THRESHOLD && profile != PROFILE_LEVELING) {
+		var atCap = (heroCurLevel > 0 && heroCurLevel >= heroMaxLevel)
+			|| (heroCurLevel <= 0 && weaponLevel >= HIGH_LEVEL_THRESHOLD && heroMaxLevel <= 100);
+		if (cKey == "BRAIN_TRUST" && atCap && profile != PROFILE_LEVELING) {
 			effTier = "D";
 			note = " (Max Lvl)";
 		}
